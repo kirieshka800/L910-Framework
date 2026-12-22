@@ -14,7 +14,9 @@ export function validate(data: unknown, id: number): Item {
     !Number.isFinite(Date.parse(x.date)) ||
     new Date(x.date).toISOString().slice(0, 10) !== x.date ||
     !Array.isArray(x.tags) ||
-    !x.tags.every((t) => typeof t === "string")
+    !x.tags.every((t) => typeof t === "string") ||
+    (x.issued !== undefined &&
+      (!Number.isInteger(x.issued) || x.issued < 0 || x.issued > x.value))
   )
     throw new Failure(422, "Проверьте поля записи");
   return {
@@ -24,5 +26,6 @@ export function validate(data: unknown, id: number): Item {
     active: x.active,
     date: x.date,
     tags: x.tags,
+    ...(x.issued !== undefined && { issued: x.issued }),
   };
 }

@@ -23,6 +23,30 @@ export function create(dir = "data") {
       res.send(await readFile(file, "utf8"));
     });
   }
+<<<<<<< HEAD
+  for (const [path, file, type] of [
+    ["/army", "web/army.html", "text/html"],
+    ["/army.css", "web/army.css", "text/css"],
+    ["/army.js", "dist/web/army.js", "text/javascript"],
+  ]) {
+    app.get(path, async (_, res) => {
+      res.setHeader("Content-Type", type + "; charset=utf-8");
+      res.send(await readFile(file, "utf8"));
+    });
+  }
+  for (const name of "emblem flag hero c1 c2 c3 mayo python boxes i1 i2 i3 i4".split(" ")) {
+    app.get("/army/" + name + ".jpg", async (_, res) => {
+      const bytes = await readFile("web/army/" + name + ".jpg");
+      res.setHeader("Content-Type", "image/jpeg");
+      res.end(bytes);
+    });
+  }
+=======
+>>>>>>> d770ccfa3c1eb8fcdeddc99393ef95685d71cf4c
+  app.get("/barotrauma-bg.png", async (_, res) => {
+    res.setHeader("Content-Type", "image/png");
+    res.end(await readFile("web/barotrauma-bg.png"));
+  });
   for (const image of ["hall", "departments"]) {
     app.get("/" + image + ".jpg", async (_, res) => {
       const bytes = await readFile("web/" + image + ".jpg");

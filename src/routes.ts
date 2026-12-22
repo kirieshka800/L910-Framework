@@ -40,12 +40,21 @@ export function mount(app: App, dir: string, r: Resource) {
     ),
   );
   app.patch(one, async (req, res) => {
-    if ((req.body as { toggle?: unknown } | null)?.toggle !== true)
-      throw new Failure(422, "Нужно toggle: true");
+    const patch = req.body as { toggle?: unknown; delta?: unknown } | null;
+    const delta = patch?.delta;
+    if (patch?.toggle !== true && delta !== 1 && delta !== -1)
+      throw new Failure(422, "Нужно toggle: true или delta: 1 / -1");
     res.json(
       await store.update((rows) => {
         const row = find(rows, req.params.id);
-        row.active = !row.active;
+        if (patch?.toggle === true) row.active = !row.active;
+        else {
+          // Неидемпотентно: каждый вызов меняет число выданных
+          const next = (row.issued ?? NaN) + (delta as number);
+          if (!(next >= 0 && next <= row.value))
+            throw new Failure(422, "Выдано должно быть от 0 до запрошенного");
+          row.issued = next;
+        }
         return row;
       }),
     );

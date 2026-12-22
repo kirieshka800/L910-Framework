@@ -1,12 +1,7 @@
-﻿# Игнорируемые файлы по умолчанию
+# Default ignored files
 /shelf/
 /workspace.xml
-# Игнорируемые файлы Rider
-/contentModel.xml
-/.idea.L910-Framework.iml
-/modules.xml
-/projectSettingsUpdater.xml
-# HTTP-клиент на основе редактора
+# Editor-based HTTP Client requests
 /httpRequests/
 # Ignored default folder with query files
 /queries/
