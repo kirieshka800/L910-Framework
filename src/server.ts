@@ -23,6 +23,10 @@ export function create(dir = "data") {
       res.send(await readFile(file, "utf8"));
     });
   }
+  app.get("/barotrauma-bg.png", async (_, res) => {
+    res.setHeader("Content-Type", "image/png");
+    res.end(await readFile("web/barotrauma-bg.png"));
+  });
   for (const image of ["hall", "departments"]) {
     app.get("/" + image + ".jpg", async (_, res) => {
       const bytes = await readFile("web/" + image + ".jpg");

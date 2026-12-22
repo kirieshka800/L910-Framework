@@ -11,6 +11,11 @@
       <nav id="sections"></nav>
       <small id="code"></small>
       <h1 id="heading"></h1>
+      <aside id="baro-brief" class="baro-brief" aria-label="Сводка подлодки" hidden>
+        <div class="baro-brief-top"><span class="sonar-dot"></span><span>ГЛУБИНА 4 200 М · СВЯЗЬ С БЕРЕГОМ: НЕТ</span><span class="brief-right">U-██ «ПОСЛЕДНИЙ ШАНС»</span></div>
+        <div class="baro-hero-copy"><small>EUROPA / БОРТОВОЙ ЖУРНАЛ</small><h2>Добро пожаловать на дно.</h2><p>Здесь даже ошибки имеют зубы. А клоун — доступ к оружейной.</p><div class="baro-hero-actions"><button id="sonar-btn" type="button">◉ ПУСТИТЬ СОНАР</button><button id="shift-btn" type="button">⇄ СМЕНИТЬ СМЕНУ</button><button id="panic-btn" type="button">⚠ НЕ НАЖИМАТЬ</button></div></div>
+        <div class="baro-brief-bottom"><span>☠ КОРПУС: ПОКА ДЕРЖИТСЯ</span><span>НЕ КОРМИТЬ ТАЛАМУС</span><span>КЛОУНА НЕ ВЫПУСКАТЬ</span></div>
+      </aside>
       <div id="tabs"></div>
       <section>
         <div class="tools">
@@ -30,7 +35,8 @@
             <option value="date">По дате</option></select
           ><button id="add">＋ Добавить</button>
         </div>
-        <div class="scroll">
+      <div id="baro-fun" hidden><div class="baro-status-grid"><div class="status-tile"><small>РЕАКТОР</small><b>На честном слове</b><span class="status-live">● почти стабилен</span></div><div class="status-tile"><small>ЭКИПАЖ</small><b>Психологически отсутствует</b><span>7 человек · 1 клоун</span></div><div class="status-tile"><small>СОНАР</small><b id="sonar-readout">Тишина… подозрительно</b><span>Сканирование сектора</span></div></div><div class="baro-section-heading"><span>ПОСЛЕДНИЕ ПЕРЕГОВОРЫ / ЧАТ ЭКИПАЖА</span><i>канал 03</i></div><div id="baro-feed" class="baro-feed"></div><div class="baro-section-heading"><span id="baro-list-title">ЛИЧНЫЙ СОСТАВ</span><i>досье экипажа</i></div><div id="baro-cards" class="baro-cards"></div></div>
+        <div class="scroll" id="table-view">
           <table>
             <thead>
               <tr>
