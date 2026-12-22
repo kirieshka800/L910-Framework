@@ -17,7 +17,9 @@ export function validate(data: unknown, id: number): Item {
     !x.tags.every((t) => typeof t === "string") ||
     (x.image !== undefined &&
       (typeof x.image !== "string" ||
-        !/^(|data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*)$/.test(x.image)))
+        !/^(|data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*)$/.test(x.image))) ||
+    (x.issued !== undefined &&
+      (!Number.isInteger(x.issued) || x.issued < 0 || x.issued > x.value))
   )
     throw new Failure(422, "Проверьте поля записи");
   return {
@@ -28,5 +30,6 @@ export function validate(data: unknown, id: number): Item {
     date: x.date,
     tags: x.tags,
     ...(x.image === undefined ? {} : { image: x.image }),
+    ...(x.issued !== undefined && { issued: x.issued }),
   };
 }

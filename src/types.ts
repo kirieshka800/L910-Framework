@@ -7,6 +7,7 @@ export interface Item {
   date: string;
   tags: string[];
   image?: string;
+  issued?: number;
 }
 export interface Resource {
   path: string;

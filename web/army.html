@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Армейское ведомство</title><link rel="icon" href="/army/emblem.jpg"><link rel="stylesheet" href="/army.css">
+<body>
+<header>
+  <img src="/army/emblem.jpg" alt="Герб">
+  <div class="brand"><b>МИНИСТЕРСТВО СОМНИТЕЛЬНЫХ РЕШЕНИЙ</b><span>Республика Беларусь</span></div>
+  <nav><a href="/">Главная</a><a class="on" href="/army">Армия</a><a href="#hq">Запросы</a><a href="/admin?dept=4">Настройки</a></nav>
+  <img class="flag" src="/army/flag.jpg" alt="Флаг Беларуси">
+</header>
+<div class="hero"><div><h1>АРМЕЙСКОЕ<br><em>ВЕДОМСТВО</em></h1><p>Служба. Порядок. Стабильность.</p></div></div>
+<p id="error" role="alert"></p>
+<main>
+  <section class="panel">
+    <div class="head" style="--img:url(/army/c1.jpg)"><h2>Контрактная служба</h2><p>Подпишите контракт на одну из доступных должностей.</p></div>
+    <div id="jobs"></div>
+  </section>
+  <section class="panel" id="hq">
+    <div class="head" style="--img:url(/army/c2.jpg)"><h2>Штаб запросов</h2><p>Каталог запросов на личный состав, технику и имущество.</p></div>
+    <div id="tabs"></div>
+    <table><thead><tr><th>Наименование</th><th>Запрошено</th><th>Выдано</th><th></th></tr></thead><tbody id="requests"></tbody></table>
+    <button class="gold wide" id="create">＋ Создать новый запрос</button>
+  </section>
+  <section class="panel">
+    <div class="head" style="--img:url(/army/c3.jpg)"><h2>Кадровый реестр</h2><p>Список действующих сотрудников и их контрактов.</p></div>
+    <input id="search" type="search" placeholder="Поиск по ФИО…" aria-label="Поиск по ФИО">
+    <div id="staff"></div>
+    <button class="gold wide" id="all">☰ Открыть реестр</button>
+  </section>
+</main>
+<footer id="stats"></footer>
+<dialog><form><h3></h3><div id="fields"></div><p id="warning" role="alert"></p>
+  <div class="actions"><span id="extra"></span><button type="button" id="cancel">Отмена</button><button class="gold">Сохранить</button></div>
+</form></dialog>
+<script src="/army.js"></script>
+</body>
+</html>
