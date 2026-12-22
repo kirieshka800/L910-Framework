@@ -323,3 +323,565 @@ body.barotrauma.panic-flash:after { z-index:20; background:repeating-linear-grad
 @keyframes alarmShake { 0%,100% { transform:translate(0); } 25% { transform:translate(2px,-1px); } 50% { transform:translate(-2px,1px); } 75% { transform:translate(1px,2px); } }
 @keyframes alarmBlink { 0%,100% { opacity:.08; } 50% { opacity:.55; } }
 @media(max-width:760px) { .baro-status-grid { grid-template-columns:1fr; } .baro-cards,.baro-feed { grid-template-columns:1fr; } body.barotrauma .baro-brief { min-height:420px; background-position:58% center; } body.barotrauma .baro-hero-copy { padding:36px 20px 28px; } }
+
+/* Ночной отдел */
+.night {
+  color-scheme: dark;
+  --gold: #e4be86;
+  --line: #684137;
+  color: #f8e6d3;
+  background: #0d080a;
+  font:
+    15px "Segoe UI",
+    sans-serif;
+}
+.night:before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(#0b0509a6, #140409db),
+    url(/hall.jpg) center/cover;
+}
+.night header {
+  background: #0b0709e6;
+  border-bottom: 1px solid #553126;
+  justify-content: center;
+  position: relative;
+  font: 12px Georgia;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #cfad7e;
+}
+.night header a {
+  position: absolute;
+  left: 4%;
+  color: #f3d9b1 !important;
+  text-decoration: none;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  font-size: 16px;
+}
+.night header a:hover {
+  color: white !important;
+  text-shadow: 0 0 12px #fa9878;
+}
+.night main {
+  margin: 18px auto 50px;
+}
+.night nav {
+  justify-content: center;
+  margin: 0 0 18px;
+  gap: 12px;
+}
+.night button,
+.night input,
+.night select {
+  background: #170e12;
+  border: 1px solid #593639;
+  border-radius: 4px;
+  color: #ead6c4;
+  font-weight: 400;
+  transition: 0.2s;
+}
+.night nav button,
+.night #tabs button {
+  font: 16px Georgia;
+  color: #dbc098;
+  background: transparent;
+  border-color: transparent;
+}
+.night nav button.selected,
+.night #tabs button.selected {
+  color: #ffe7bd;
+  border-color: #946243;
+  background: linear-gradient(110deg, #5d2028, #270e17);
+  box-shadow: inset 0 0 15px #ae40352e;
+}
+.night .mast {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  padding: 32px 4%;
+  background: radial-gradient(ellipse at bottom left, #531120, #13090e 68%);
+  border: 1px solid #916042;
+  box-shadow: 0 10px 38px #0007;
+}
+.night .mast:before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 39%;
+  background:
+    linear-gradient(90deg, #180a10, transparent 14%),
+    url(/gorynych.jpg) center 15% / cover;
+  mask-image: linear-gradient(90deg, transparent, #000 12%);
+  z-index: -1;
+  transition: transform 1s;
+}
+.night .mast:hover:before {
+  transform: scale(1.025);
+}
+.night .mast:after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid #e8ad682e;
+  pointer-events: none;
+}
+.night #code {
+  font: 12px Georgia;
+  text-transform: uppercase;
+  letter-spacing: 0.23em;
+  color: var(--gold);
+  white-space: pre;
+}
+.night h1 {
+  font: normal clamp(32px, 4.2vw, 62px) Georgia;
+  letter-spacing: 0.03em;
+  text-shadow: 0 2px 6px black;
+  margin: 10px 0 22px;
+}
+.night #tabs button {
+  border-color: #744347;
+  background: #120a0eaa;
+  min-width: 110px;
+}
+.night #tabs button.selected {
+  background: #712033;
+  border-color: #cc9363;
+}
+.night section,
+.night dialog {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #120c10f7;
+  color: #f7e5d3;
+  box-shadow: 0 15px 50px #0007;
+}
+.night dialog {
+  background: linear-gradient(150deg, #37121d, #130b10 65%);
+  border-color: #ac774d;
+}
+.night dialog::backdrop {
+  background: #070205ce;
+  backdrop-filter: blur(4px);
+}
+.night h2 {
+  font: 28px Georgia;
+  color: #ffe1b8;
+  margin-top: 0;
+}
+.night label {
+  color: #eac8a7;
+}
+.night input {
+  accent-color: #b33450;
+}
+.night input::placeholder {
+  color: #bfaba5;
+}
+.night #add,
+.night #save,
+.night #accept {
+  border-color: #ce825d;
+  color: #fff4db;
+  background: linear-gradient(#982640, #661324);
+  box-shadow: 0 0 20px #b41d3730;
+}
+.night button:enabled:hover,
+.night #add:hover,
+.night #save:hover,
+.night #accept:hover {
+  transform: translateY(-2px);
+  border-color: #e8ae72;
+  color: white;
+  box-shadow: 0 0 14px #eb435b50;
+  background-color: #55162b;
+}
+.night :focus-visible {
+  outline: 2px solid #f1bd76;
+  outline-offset: 2px;
+}
+.night th {
+  font: 12px Georgia;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #e8be90;
+  background: #2c131b;
+}
+.night td,
+.night th {
+  border-bottom: 1px solid #44232c;
+  padding: 14px;
+}
+.night tr {
+  transition: background 0.25s;
+}
+.night tbody tr:hover {
+  background: #47142587;
+  box-shadow: inset 3px 0 #e69b6b;
+}
+.night td:first-child {
+  color: #bc9879;
+}
+.night td:nth-child(2) {
+  font: 18px Georgia;
+  color: #ffe8cc;
+  overflow-wrap: anywhere;
+  max-width: 380px;
+}
+.night td small {
+  font:
+    13px "Segoe UI",
+    sans-serif;
+  color: #c39da1;
+}
+.night td:nth-child(3) {
+  color: #efc586;
+  font: 17px Georgia;
+  white-space: nowrap;
+}
+.night td:nth-child(4) {
+  color: #cdb3b0;
+  white-space: nowrap;
+}
+.night td:nth-child(5) {
+  color: #c99aa0;
+  white-space: nowrap;
+}
+.night td.live {
+  color: #a7d8b0;
+}
+.night td:nth-child(5):before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+  border-radius: 50%;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.night td button {
+  font-size: 13px;
+}
+.night td button:last-child,
+.night [role="alert"] {
+  color: #ff9b9f;
+}
+.night footer {
+  color: #d2ab92;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .night:not(.quiet) .embers:before,
+  .night:not(.quiet) .embers:after {
+    position: absolute;
+    content: "";
+    pointer-events: none;
+    bottom: 0;
+    left: 0;
+    width: 2px;
+    height: 3px;
+    background: #fc7;
+    border-radius: 50%;
+    box-shadow:
+      12vw 14px #ffe488,
+      26vw 45px #f56,
+      39vw -50px #f84,
+      55vw -8px #fc7,
+      47vw 31px #fb3,
+      62vw -22px #fe8,
+      68vw 12px #ffa459,
+      71vw -60px #fff3a7,
+      78vw 8px #ff5533,
+      84vw 20px #fc7;
+    filter: drop-shadow(0 0 4px #ff5735);
+    animation: drift 4s linear infinite;
+  }
+  .night:not(.quiet) .embers:after {
+    animation-delay: -2s;
+    left: -7%;
+  }
+}
+@keyframes drift {
+  0% {
+    opacity: 0;
+  }
+  25%,
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(28px, -218px);
+  }
+}
+@media (max-width: 950px) {
+  .night header {
+    justify-content: flex-end;
+    font-size: 10px;
+  }
+  .night nav {
+    gap: 4px;
+  }
+  .night nav button {
+    padding: 9px;
+  }
+  .night thead {
+    display: none;
+  }
+  .night table,
+  .night tbody {
+    display: block;
+  }
+  .night tr {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-top: 1px solid #502632;
+    padding: 16px;
+  }
+  .night td {
+    padding: 0;
+    border: 0;
+  }
+  .night td:first-child {
+    display: none;
+  }
+  .night td:nth-child(2) {
+    width: 100%;
+    max-width: none;
+  }
+  .night td:nth-child(3):after {
+    content: " ₽";
+  }
+  .night td:last-child {
+    margin-left: auto;
+  }
+  .night td[colspan] {
+    display: block;
+  }
+  .night td button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 680px) {
+  .night header {
+    font-size: 0;
+    height: 52px;
+  }
+  .night .mast {
+    padding: 112px 18px 18px;
+  }
+  .night .mast:before {
+    inset: 0 0 24%;
+    mask-image: linear-gradient(#000 38%, transparent);
+    background: url(/gorynych.jpg) center / cover no-repeat;
+    background-position: 50% 17%;
+  }
+  .night h1 {
+    margin: 6px 0 14px;
+  }
+  .night .tools {
+    padding: 12px;
+  }
+  .night #search,
+  .night #add {
+    flex-basis: 100%;
+  }
+  .night select {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 4px;
+  }
+  .night td:last-child {
+    margin: 0;
+    white-space: normal;
+  }
+  .night td button {
+    font-size: 12px;
+    padding: 6px;
+    margin: 2px;
+  }
+  .night nav button {
+    font-size: 14px;
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .night *,
+  .night .mast:before {
+    transition: none !important;
+  }
+}
+
+/* Пивная легенд. Панель управления остаётся в фокусе. */
+.dota {
+  padding-bottom: 115px;
+}
+.dota header,
+.dota main {
+  filter: blur(var(--blur, 0px));
+}
+.dota .mast {
+  text-align: center;
+  background: radial-gradient(ellipse at bottom, #611911, #130d12 69%);
+}
+.dota .mast:before,
+.dota .mast:after {
+  inset: 0 auto 0 0;
+  width: 31%;
+  content: "";
+  position: absolute;
+  z-index: -1;
+  background: url(/dota.png) left 18% / 455% auto no-repeat;
+  mask-image: linear-gradient(90deg, black 55%, transparent);
+  border: 0;
+  transform: none;
+}
+.dota .mast:after {
+  left: auto;
+  right: 0;
+  background-position: right 19%;
+  mask-image: linear-gradient(270deg, black 55%, transparent);
+}
+.dota .mast:hover:before {
+  transform: none;
+}
+.dota #tabs {
+  justify-content: center;
+}
+.dota h1 {
+  font-size: clamp(28px, 3.8vw, 56px);
+  text-shadow:
+    0 2px 6px black,
+    0 0 24px #e9592055;
+}
+#tavern:not([hidden]) {
+  position: fixed;
+  right: 4vw;
+  bottom: 20px;
+  z-index: 10;
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding: 12px 24px 12px 16px;
+  background: linear-gradient(#2c1713, #0d0809);
+  border: 1px solid #a4774d;
+  outline: 1px solid #63452f;
+  outline-offset: -5px;
+  box-shadow:
+    0 6px 40px #000d,
+    inset 0 0 25px #000;
+  color: #ffca80;
+  font: 18px Georgia;
+}
+#drink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 20px 4px 10px;
+  background: linear-gradient(#9b2917, #4d0906);
+  border: 1px solid #db9350;
+  color: #ffe3a2;
+  font: 20px Georgia;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  box-shadow:
+    inset 0 0 10px #240503,
+    0 0 15px #fb540847;
+}
+#drink:before {
+  content: "";
+  width: 38px;
+  height: 46px;
+  background: url(/dota.png) 97.7% 90% / 336px auto;
+  mix-blend-mode: screen;
+}
+#drink:hover {
+  filter: brightness(1.35);
+  box-shadow: 0 0 20px #fa5d15aa;
+}
+#drink:active {
+  transform: scale(0.94);
+}
+#sober {
+  padding: 10px 0;
+  background: none;
+  border: none;
+  color: #ffdfb6;
+  font-size: 14px;
+}
+.gauge {
+  width: clamp(72px, 12vw, 200px);
+  text-align: center;
+}
+.gauge div {
+  margin-top: 5px;
+  height: 14px;
+  padding: 2px;
+  background: #100803;
+  border: 1px solid #a07342;
+  transform: skew(-14deg);
+}
+.gauge i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(#fff5ad, #ff9519, #da4700);
+  box-shadow: 0 0 12px #fb670c;
+}
+#drift {
+  display: none;
+  pointer-events: none;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 9999;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 5px #ffae46;
+}
+.floating #drift {
+  display: block;
+}
+.floating,
+.floating * {
+  cursor: none !important;
+}
+#drift svg {
+  transform-origin: top left;
+  filter: drop-shadow(0 0 4px #ff9a39);
+}
+@media (max-width: 680px) {
+  .dota .mast {
+    padding: 30px 0;
+  }
+  .dota .mast:before,
+  .dota .mast:after {
+    background-size: 680% auto;
+    width: 32%;
+    opacity: 0.65;
+  }
+  #tavern:not([hidden]) {
+    right: 2%;
+    left: 2%;
+    gap: 8px;
+    justify-content: space-around;
+    bottom: 8px;
+    padding: 10px;
+  }
+  #drink {
+    font-size: 16px;
+    gap: 2px;
+    padding: 2px 5px;
+  }
+  #sober {
+    font-size: 13px;
+  }
+}

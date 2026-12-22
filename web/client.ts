@@ -32,6 +32,23 @@ function button(label: string, action: () => void, selected = false) {
 function navigate(g: number, t: number) {
   group = g;
   tab = t;
+  const night = current().path.startsWith("sexshop/");
+  const dota = current().path.startsWith("dota/");
+  document.body.classList.toggle("dota", dota);
+  el("#tavern").hidden = !dota;
+  if (!dota) soberUp();
+  document.body.classList.toggle("night", night || dota);
+  document.body.classList.toggle(
+    "quiet",
+    localStorage.getItem("effects") === "off",
+  );
+  document.title = groups[g].title + " · " + current().title;
+  history.replaceState(null, "", "/admin?dept=" + g);
+  el("#add").textContent = night
+    ? t
+      ? "＋ Новый заказ"
+      : "＋ Новый товар"
+    : "＋ Добавить";
   page = 1;
   for (const id of ["search", "state"]) input(id).value = "";
   el("#sections").replaceChildren(
@@ -42,8 +59,14 @@ function navigate(g: number, t: number) {
       button(x.title, () => navigate(g, i), i === t),
     ),
   );
-  el("#code").textContent = "ОТДЕЛ 0" + (g + 1) + " / 05";
-  el("#heading").textContent = groups[g].title;
+  el("#code").textContent = night
+    ? "I   ◆   Секс-шоп   ·   18+"
+    : "ОТДЕЛ 0" + (g + 1) + " / 05";
+  el("#heading").textContent = dota
+    ? t
+      ? "Герои Доты"
+      : "Мемы про Доту"
+    : groups[g].title;
   const isBarotrauma = current().path.startsWith("barotrauma/");
   document.body.classList.toggle("barotrauma", isBarotrauma);
   el<HTMLElement>("#baro-brief").hidden = !isBarotrauma;
@@ -79,6 +102,11 @@ async function refresh() {
     if (document.body.classList.contains("barotrauma")) renderBaroCards(items);
     input("prev").disabled = page === 1;
     input("next").disabled = page * 8 >= total;
+    if (!items.length) {
+      const empty = tbody.insertRow().insertCell();
+      empty.colSpan = 6;
+      empty.textContent = "Записей не найдено";
+    }
     for (const x of items) {
       const row = tbody.insertRow();
       row.insertCell().textContent = String(x.id);
@@ -87,7 +115,8 @@ async function refresh() {
       const tags = document.createElement("small");
       tags.textContent = x.tags.join(" · ");
       name.append(tags);
-      row.insertCell().textContent = String(x.value);
+      row.insertCell().textContent =
+        group === 0 ? x.value.toLocaleString("ru-RU") : String(x.value);
       row.insertCell().textContent = x.date;
       const status = row.insertCell();
       status.textContent = x.active ? "Активно" : "Отключено";
@@ -141,15 +170,20 @@ input("next").onclick = () => {
   void refresh();
 };
 async function change(x: Row, method: "PATCH" | "DELETE") {
-  if (
-    !confirm(
-      (method === "DELETE" ? "Удалить" : x.active ? "Отключить" : "Включить") +
-        " «" +
-        x.name +
-        "»?",
-    )
-  )
-    return;
+  const verb =
+    method === "DELETE" ? "Удалить" : x.active ? "Отключить" : "Включить";
+  if (group === 0) {
+    const decision = el<HTMLDialogElement>("#decision");
+    el("#question").textContent = verb + (tab ? " заказ?" : " товар?");
+    el("#subject").textContent = x.name;
+    el("#accept").textContent = verb;
+    decision.returnValue = "";
+    decision.showModal();
+    await new Promise<void>((resolve) =>
+      decision.addEventListener("close", () => resolve(), { once: true }),
+    );
+    if (decision.returnValue !== "yes") return;
+  } else if (!confirm(verb + " «" + x.name + "»?")) return;
   try {
     await api(
       path() + "/" + x.id,
@@ -161,17 +195,26 @@ async function change(x: Row, method: "PATCH" | "DELETE") {
     error(e);
   }
 }
-const modal = el<HTMLDialogElement>("dialog");
+const modal = el<HTMLDialogElement>("body > dialog");
 function edit(x?: Row) {
   el("#warning").textContent = "";
-  el("h2").textContent = x ? "Изменить запись" : "Новая запись";
+  el("body > dialog h2").textContent =
+    group === 0
+      ? x
+        ? "Изменить " + (tab ? "заказ" : "товар")
+        : tab
+          ? "Новый заказ"
+          : "Новый товар"
+      : x
+        ? "Изменить запись"
+        : "Новая запись";
   el("#unit").textContent = current().metric;
   input("name").value = x?.name ?? "";
   input("date").value = x?.date ?? new Date().toISOString().slice(0, 10);
   input("tags").value = x?.tags.join(", ") ?? "";
   input("value").value = String(x?.value ?? 0);
   input("active").checked = x?.active ?? true;
-  el("form").onsubmit = async (event) => {
+  el("body > dialog form").onsubmit = async (event) => {
     event.preventDefault();
     input("save").disabled = true;
     try {
@@ -196,6 +239,80 @@ function edit(x?: Row) {
   modal.showModal();
 }
 input("cancel").onclick = () => modal.close();
+const drink = el<HTMLButtonElement>("#drink");
+const sober = el<HTMLButtonElement>("#sober");
+const pointer = el("#drift");
+const arrow = el("#drift svg");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+let level = 0,
+  target = 0,
+  previous = 0,
+  fadeAt = 0,
+  frame = 0;
+let mouse: { x: number; y: number } | undefined;
+
+function soberUp() {
+  cancelAnimationFrame(frame);
+  frame = level = target = 0;
+  document.body.classList.remove("floating");
+  document.body.style.removeProperty("--blur");
+  updateGauge(0);
+}
+function updateGauge(percent: number) {
+  el("#buzz").textContent = percent + "%";
+  el(".gauge i").style.width = percent + "%";
+  sober.disabled = percent === 0;
+}
+function sway(now: number) {
+  const dt = Math.max(0, now - previous);
+  previous = now;
+  if (now > fadeAt) target = Math.max(0, target - dt / 9000);
+  level += (target - level) * (1 - Math.exp(-dt / 460));
+  if (!target && level < 0.005) return soberUp();
+  const t = now / 1000;
+  const strength = level * (reduced.matches ? 1.3 : 5);
+  document.body.style.setProperty("--blur", strength.toFixed(2) + "px");
+  updateGauge(Math.max(1, Math.round(100 * level)));
+  const floating = !!mouse && !reduced.matches && level > 0.01;
+  document.body.classList.toggle("floating", floating);
+  if (mouse && floating) {
+    const { x, y } = mouse;
+    pointer.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+    const dx = (Math.sin(t * 2.7) * 23 + Math.cos(t * 1.3) * 9) * level;
+    const dy = Math.cos(t * 3.4) * 17 * level;
+    arrow.style.transform =
+      "translate(" +
+      dx +
+      "px," +
+      dy +
+      "px) rotate(" +
+      Math.sin(t * 2) * level * 13 +
+      "deg)";
+  }
+  frame = requestAnimationFrame(sway);
+}
+drink.onclick = () => {
+  const now = performance.now();
+  target = Math.min(1, Math.max(target, level) + 0.25);
+  fadeAt = now + 4500;
+  if (!frame) {
+    previous = now;
+    frame = requestAnimationFrame(sway);
+  }
+};
+sober.onclick = soberUp;
+document.addEventListener("pointermove", (e) => {
+  mouse =
+    e.pointerType === "mouse" ? { x: e.clientX, y: e.clientY } : undefined;
+});
+document.documentElement.addEventListener("pointerleave", () => {
+  mouse = undefined;
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") soberUp();
+});
+window.addEventListener("pagehide", soberUp);
+modal.addEventListener("focusin", soberUp);
 input("add").onclick = () => edit();
 const chatLines = [
   ["КАПИТАН", "Кто-нибудь видел мой ключ от внешнего люка?", "#8ad6d2"],

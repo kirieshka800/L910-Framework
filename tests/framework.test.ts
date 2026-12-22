@@ -12,6 +12,9 @@ test("Каталог, интерфейс, ошибки и очередь", async
     "/home.css",
     "/departments.jpg",
     "/hall.jpg",
+    "/gorynych.jpg",
+    "/dota.png",
+    "/admin?dept=0",
     "/client.js",
     "/style.css",
   ])

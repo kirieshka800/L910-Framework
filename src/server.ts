@@ -8,6 +8,11 @@ export function create(dir = "data") {
   const app = new App();
   app.use(headers, checkId, body);
   app.get("/api", (_, res) => res.json(catalog));
+  app.get("/dota.png", async (_, res) => {
+    const art = await readFile("web/dota.png");
+    res.setHeader("Content-Type", "image/png");
+    res.end(art);
+  });
   for (const section of catalog)
     for (const resource of section.resources) mount(app, dir, resource);
   for (const [path, file, type] of [
@@ -27,7 +32,7 @@ export function create(dir = "data") {
     res.setHeader("Content-Type", "image/png");
     res.end(await readFile("web/barotrauma-bg.png"));
   });
-  for (const image of ["hall", "departments"]) {
+  for (const image of ["hall", "departments", "gorynych"]) {
     app.get("/" + image + ".jpg", async (_, res) => {
       const bytes = await readFile("web/" + image + ".jpg");
       res.setHeader("Content-Type", "image/jpeg");

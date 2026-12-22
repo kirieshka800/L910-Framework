@@ -6,17 +6,23 @@
   /><title>Министерство сомнительных решений</title
   ><link rel="stylesheet" href="/style.css" />
   <body>
-    <header><a href="/" style="color:#d5fa79">← Выбор отдела</a> Министерство сомнительных решений</header>
+    <header>
+      <a href="/" style="color: #d5fa79">← Выбор отдела</a> Министерство
+      сомнительных решений
+    </header>
     <main>
       <nav id="sections"></nav>
-      <small id="code"></small>
-      <h1 id="heading"></h1>
+      <div class="mast">
+        <small id="code"></small>
+        <h1 id="heading"></h1>
+        <div id="tabs"></div>
+        <div class="embers" aria-hidden="true"></div>
+      </div>
       <aside id="baro-brief" class="baro-brief" aria-label="Сводка подлодки" hidden>
         <div class="baro-brief-top"><span class="sonar-dot"></span><span>ГЛУБИНА 4 200 М · СВЯЗЬ С БЕРЕГОМ: НЕТ</span><span class="brief-right">U-██ «ПОСЛЕДНИЙ ШАНС»</span></div>
         <div class="baro-hero-copy"><small>EUROPA / БОРТОВОЙ ЖУРНАЛ</small><h2>Добро пожаловать на дно.</h2><p>Здесь даже ошибки имеют зубы. А клоун — доступ к оружейной.</p><div class="baro-hero-actions"><button id="sonar-btn" type="button">◉ ПУСТИТЬ СОНАР</button><button id="shift-btn" type="button">⇄ СМЕНИТЬ СМЕНУ</button><button id="panic-btn" type="button">⚠ НЕ НАЖИМАТЬ</button></div></div>
         <div class="baro-brief-bottom"><span>☠ КОРПУС: ПОКА ДЕРЖИТСЯ</span><span>НЕ КОРМИТЬ ТАЛАМУС</span><span>КЛОУНА НЕ ВЫПУСКАТЬ</span></div>
       </aside>
-      <div id="tabs"></div>
       <section>
         <div class="tools">
           <input
@@ -57,6 +63,14 @@
         </footer>
       </section>
       <p role="alert" id="error"></p>
+      <dialog id="decision">
+        <form method="dialog">
+          <h2 id="question"></h2>
+          <p id="subject"></p>
+          <button value="cancel">Отмена</button>
+          <button value="yes" id="accept"></button>
+        </form>
+      </dialog>
     </main>
     <dialog>
       <form>
@@ -73,6 +87,26 @@
         <button id="save">Сохранить</button>
       </form>
     </dialog>
+    <aside id="tavern" hidden aria-label="Пивная легенд">
+      <button id="drink" type="button">Пить</button>
+      <div class="gauge">
+        <output id="buzz">0%</output>
+        <div><i></i></div>
+      </div>
+      <button id="sober" type="button" title="Снять эффект (Esc)" disabled>
+        Протрезветь
+      </button>
+    </aside>
+    <div id="drift" aria-hidden="true">
+      <svg width="26" height="32" viewBox="0 0 26 32">
+        <path
+          d="M2 2L22 18L13 19L18 29L13 31L8 20L2 26Z"
+          fill="#ffdc99"
+          stroke="#35130b"
+          stroke-width="2"
+        />
+      </svg>
+    </div>
     <script type="module" src="/client.js"></script>
   </body>
 </html>
