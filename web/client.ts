@@ -109,3 +109,66 @@ input("next").onclick = () => {
   page++;
   void refresh();
 };
+async function change(x: Row, method: "PATCH" | "DELETE") {
+  if (
+    !confirm(
+      (method === "DELETE" ? "Удалить" : x.active ? "Отключить" : "Включить") +
+        " «" +
+        x.name +
+        "»?",
+    )
+  )
+    return;
+  try {
+    await api(
+      path() + "/" + x.id,
+      method,
+      method === "PATCH" ? { toggle: true } : undefined,
+    );
+    await refresh();
+  } catch (e) {
+    error(e);
+  }
+}
+const modal = el<HTMLDialogElement>("dialog");
+function edit(x?: Row) {
+  el("#warning").textContent = "";
+  el("h2").textContent = x ? "Изменить запись" : "Новая запись";
+  el("#unit").textContent = current().metric;
+  input("name").value = x?.name ?? "";
+  input("date").value = x?.date ?? new Date().toISOString().slice(0, 10);
+  input("tags").value = x?.tags.join(", ") ?? "";
+  input("value").value = String(x?.value ?? 0);
+  input("active").checked = x?.active ?? true;
+  el("form").onsubmit = async (event) => {
+    event.preventDefault();
+    input("save").disabled = true;
+    try {
+      await api(path() + (x ? "/" + x.id : ""), x ? "PUT" : "POST", {
+        name: input("name").value,
+        date: input("date").value,
+        value: input("value").valueAsNumber,
+        active: input("active").checked,
+        tags: input("tags")
+          .value.split(",")
+          .map((t) => t.trim())
+          .filter(Boolean),
+      });
+      modal.close();
+      await refresh();
+    } catch (e) {
+      el("#warning").textContent = String(e);
+    } finally {
+      input("save").disabled = false;
+    }
+  };
+  modal.showModal();
+}
+input("cancel").onclick = () => modal.close();
+input("add").onclick = () => edit();
+api<Section[]>("/api")
+  .then((data) => {
+    groups = data;
+    navigate(0, 0);
+  })
+  .catch(error);
