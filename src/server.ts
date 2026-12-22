@@ -11,13 +11,23 @@ export function create(dir = "data") {
   for (const section of catalog)
     for (const resource of section.resources) mount(app, dir, resource);
   for (const [path, file, type] of [
-    ["/", "web/index.html", "text/html"],
+    ["/", "web/home.html", "text/html"],
+    ["/home.js", "dist/web/home.js", "text/javascript"],
+    ["/home.css", "web/home.css", "text/css"],
+    ["/admin", "web/index.html", "text/html"],
     ["/style.css", "web/style.css", "text/css"],
     ["/client.js", "dist/web/client.js", "text/javascript"],
   ]) {
     app.get(path, async (_, res) => {
       res.setHeader("Content-Type", type + "; charset=utf-8");
       res.send(await readFile(file, "utf8"));
+    });
+  }
+  for (const image of ["hall", "departments"]) {
+    app.get("/" + image + ".jpg", async (_, res) => {
+      const bytes = await readFile("web/" + image + ".jpg");
+      res.setHeader("Content-Type", "image/jpeg");
+      res.end(bytes);
     });
   }
   return app;

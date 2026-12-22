@@ -169,6 +169,7 @@ input("add").onclick = () => edit();
 api<Section[]>("/api")
   .then((data) => {
     groups = data;
-    navigate(0, 0);
+    const dept = Number(new URLSearchParams(location.search).get("dept"));
+    navigate(groups[dept] ? dept : 0, 0);
   })
   .catch(error);

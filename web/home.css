@@ -1,0 +1,359 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #08090b;
+  color: #f4e3c9;
+  font-family: Georgia, "Times New Roman", serif;
+}
+body:before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 42%, #06060933, #07070977 66%, #020204e8),
+    linear-gradient(#05050788, transparent 35%, #04050866),
+    url(/hall.jpg) center/cover;
+  z-index: -1;
+}
+.skip {
+  position: absolute;
+  top: -10rem;
+  background: #111;
+  color: white;
+  padding: 14px;
+  z-index: 10;
+}
+.skip:focus {
+  top: 0;
+}
+.wrap {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(35px, 6vh, 90px);
+  padding: 5vh 0;
+  text-align: center;
+}
+header {
+  text-shadow: 0 3px 14px #000;
+}
+.brand,
+.commands {
+  color: #d8bc93;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  font: normal clamp(11px, 1vw, 15px) Georgia;
+  letter-spacing: 0.23em;
+}
+h1 {
+  font-size: clamp(32px, min(4.3vw, 7.8vh), 82px);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.085em;
+  margin: 0.32em 0 0.1em;
+  color: #ffe9c9;
+}
+svg {
+  fill: none;
+  stroke: currentColor;
+}
+.sigil {
+  width: min(36vw, 460px);
+  color: #cc9859;
+  display: block;
+  margin: auto;
+}
+nav {
+  display: flex;
+  width: min(93vw, 137vh, 1700px);
+  align-items: center;
+  justify-content: space-between;
+}
+.portal {
+  display: block;
+  width: 18.3%;
+  aspect-ratio: 220/450;
+  position: relative;
+  color: #b29b7a;
+  text-decoration: none;
+  transition:
+    transform 0.38s,
+    filter 0.4s,
+    color 0.3s;
+  filter: drop-shadow(0 10px 12px #000);
+  container-type: inline-size;
+}
+.portal svg,
+.art,
+.art i {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.art {
+  clip-path: polygon(
+    50% 1%,
+    95.8% 12.8%,
+    95.8% 87.2%,
+    50% 99%,
+    4.2% 87.2%,
+    4.2% 12.8%
+  );
+  background: #090708;
+}
+.art i {
+  background: url(/departments.jpg) calc(var(--n) * 25%) center/500% 134%;
+  transition:
+    transform 0.65s,
+    filter 0.5s;
+  filter: brightness(0.81) saturate(0.82);
+}
+.art:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      #090604c9,
+      transparent 29%,
+      transparent 49%,
+      #08070bce 71%,
+      #080608 90%
+    ),
+    radial-gradient(ellipse, transparent 42%, #000a);
+}
+.portal svg {
+  stroke-width: 1.2;
+}
+.rank {
+  position: absolute;
+  top: 13%;
+  left: 50%;
+  width: 17%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: #110e0edb;
+  border: 1px solid currentColor;
+  box-shadow:
+    0 0 0 3px #100f10bd,
+    0 0 0 4px #ac895688;
+  display: grid;
+  place-items: center;
+}
+.rank b {
+  transform: rotate(-45deg);
+  font: normal 8cqw Georgia;
+  color: #ffe4b2;
+}
+.label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 19%;
+  font-size: 9.6cqw;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #f8e6cc;
+  text-shadow: 0 2px 6px black;
+}
+.label:before {
+  content: "";
+  display: block;
+  width: 46%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor, transparent);
+  margin: 0 auto 5cqw;
+  color: #e3ba80;
+}
+.lit {
+  color: var(--hue);
+  transform: translateY(-2px) scale(1.115);
+  filter: drop-shadow(0 0 4px var(--hue))
+    drop-shadow(0 0 17px color-mix(in srgb, var(--hue) 51%, transparent));
+  z-index: 1;
+}
+.lit .art i {
+  transform: scale(1.03);
+  filter: brightness(1.12) saturate(1.18);
+}
+.lit svg {
+  filter: drop-shadow(0 0 3px currentColor);
+  stroke-width: 1.65;
+}
+.lit .label {
+  color: #fff;
+  text-shadow: 0 0 14px var(--hue);
+}
+.lit .rank {
+  box-shadow: 0 0 16px currentColor;
+}
+.portal:active {
+  transform: scale(0.97);
+}
+.commands {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: #deceb5;
+  margin-top: 1.5vh;
+}
+.commands span {
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: #cb995e;
+  margin: 0 18px;
+}
+kbd {
+  font: 16px Georgia;
+  letter-spacing: 0;
+  border: 1px solid #977b57;
+  border-radius: 4px;
+  padding: 4px 8px;
+  background: #100f0ecc;
+  text-transform: none;
+}
+canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+#fx {
+  position: fixed;
+  right: 3vw;
+  bottom: 3vh;
+  width: 46px;
+  height: 46px;
+  border: 1px solid #856a47;
+  border-radius: 50%;
+  color: #e5be81;
+  background: #100c0ad9;
+  padding: 10px;
+  cursor: pointer;
+  z-index: 4;
+  transition: 0.25s;
+}
+#fx:hover {
+  box-shadow: 0 0 17px #de995266;
+  transform: translateY(-2px);
+}
+#fx:active {
+  transform: scale(0.95);
+}
+#fx[aria-pressed="false"] {
+  color: #888;
+}
+#fx[aria-pressed="false"]:after {
+  content: "";
+  position: absolute;
+  inset: 50% 10%;
+  height: 1px;
+  background: #eee;
+  transform: rotate(-45deg);
+}
+:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-enter] .wrap {
+    animation: arrive 0.65s ease-out;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  nav {
+    width: min(91vw, 60svh);
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3vw;
+  }
+  .portal {
+    width: 29%;
+  }
+  .commands {
+    display: none;
+  }
+  .wrap {
+    gap: 4vh;
+  }
+  .lit {
+    transform: scale(1.055);
+  }
+  .sigil {
+    width: 56vw;
+  }
+  .brand {
+    font-size: clamp(9px, 1.8vw, 13px);
+    letter-spacing: 0.14em;
+  }
+  h1 {
+    font-size: 6.4vw;
+  }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .wrap {
+    padding: 10vh 0;
+    gap: 7vh;
+  }
+  nav {
+    width: 98vw;
+    gap: 6vw 1vw;
+  }
+  .portal {
+    width: 32%;
+  }
+  .label {
+    font-size: 10cqw;
+    letter-spacing: 0;
+  }
+  .rank b {
+    font-size: 10cqw;
+  }
+}
+@media (max-height: 500px) {
+  .commands {
+    display: none;
+  }
+  .wrap {
+    gap: 4vh;
+  }
+  .sigil {
+    display: none;
+  }
+  h1 {
+    font-size: 6vh;
+  }
+  nav {
+    width: min(93vw, 163vh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+body.still * {
+  transition: none;
+  animation: none;
+}
+.portal:nth-child(3) .art i {
+  background-position-y: 1%;
+}
+.portal:nth-child(4) .art i {
+  background-position-y: 28%;
+}

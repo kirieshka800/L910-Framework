@@ -5,7 +5,16 @@ import { Item } from "../src/types";
 test("Каталог, интерфейс, ошибки и очередь", async (t) => {
   const { url } = await setup(t);
   assert.equal(((await (await fetch(url)).json()) as unknown[]).length, 5);
-  for (const path of ["/", "/client.js", "/style.css"])
+  for (const path of [
+    "/",
+    "/admin?dept=2",
+    "/home.js",
+    "/home.css",
+    "/departments.jpg",
+    "/hall.jpg",
+    "/client.js",
+    "/style.css",
+  ])
     assert.equal((await fetch(new URL(path, url))).status, 200);
   const base = url + "/pub/drinks";
   assert.equal((await fetch(base, { method: "PUT" })).status, 405);
