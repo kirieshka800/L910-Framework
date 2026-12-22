@@ -19,6 +19,9 @@ export function create(dir = "data") {
     ["/", "web/home.html", "text/html"],
     ["/home.js", "dist/web/home.js", "text/javascript"],
     ["/home.css", "web/home.css", "text/css"],
+    ["/pub", "web/pub.html", "text/html"],
+    ["/pub.css", "web/pub.css", "text/css"],
+    ["/pub.js", "dist/web/pub.js", "text/javascript"],
     ["/admin", "web/index.html", "text/html"],
     ["/style.css", "web/style.css", "text/css"],
     ["/client.js", "dist/web/client.js", "text/javascript"],
@@ -37,6 +40,13 @@ export function create(dir = "data") {
       const bytes = await readFile("web/" + image + ".jpg");
       res.setHeader("Content-Type", "image/jpeg");
       res.end(bytes);
+    });
+  }
+  for (const asset of ["tavern", "labels", "tap"]) {
+    const path = "/pub/" + asset + ".webp";
+    app.get(path, async (_, res) => {
+      res.setHeader("Content-Type", "image/webp");
+      res.end(await readFile("web" + path));
     });
   }
   return app;

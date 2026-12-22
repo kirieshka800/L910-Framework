@@ -904,3 +904,704 @@ body.barotrauma.panic-flash:after { z-index:20; background:repeating-linear-grad
   max-height: 70vh;
   margin-bottom: 12px;
 }
+/* Панель «После пары» */
+body:not(.pub-admin) #pub-header,
+body.pub-admin > header:first-of-type,
+.pub-sigil {
+  display: none;
+}
+body.pub-admin {
+  --gold: #efbd76;
+  --brass: #936735;
+  --line: #82573369;
+  --muted: #c1ab92;
+  --page: min(1220px, 92vw);
+  color-scheme: dark;
+  min-height: 100svh;
+  background: #0b0706;
+  color: #f6e5c7;
+  font:
+    15px/1.35 "Segoe UI",
+    Arial,
+    sans-serif;
+}
+.pub-admin:before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    linear-gradient(
+      #0b0504a6,
+      transparent 155px,
+      #10090666 370px,
+      #0b0706ed 78%,
+      #0b0706
+    ),
+    radial-gradient(
+      ellipse at 50% 25%,
+      #1109056b 8%,
+      transparent 58%,
+      #070304c9 93%
+    ),
+    url(/pub/tavern.webp) center 36% / cover;
+}
+.pub-admin :is(a, button, input, select):focus-visible {
+  outline: 2px solid #ffc476;
+  outline-offset: 3px;
+}
+.pub-admin :is(button, input, select) {
+  border-radius: 3px;
+  color: #eedcc4;
+  border: 1px solid #725033;
+  background: #160e0a;
+  transition: border-color 0.15s;
+}
+.pub-admin :is(input, select) {
+  min-width: 0;
+  font:
+    15px "Segoe UI",
+    Arial,
+    sans-serif;
+  padding: 0 14px;
+  height: 44px;
+}
+.pub-admin input::placeholder {
+  color: #ab967f;
+}
+.pub-admin select {
+  cursor: pointer;
+}
+.pub-admin button {
+  font-weight: 500;
+}
+.pub-admin :is(button:not(:disabled), select, input):hover {
+  border-color: var(--gold);
+  background-color: #2b1d12;
+}
+.pub-admin svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.pub-admin #pub-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  padding: 0;
+  width: var(--page);
+  margin: auto;
+  height: 84px;
+  color: var(--gold);
+  background: none;
+  gap: 12px;
+}
+.pub-admin a {
+  text-decoration: none;
+  color: inherit;
+}
+.pub-admin .ministry {
+  font:
+    clamp(11px, 1vw, 15px) Georgia,
+    serif;
+  text-transform: uppercase;
+  letter-spacing: 0.21em;
+  color: #e3c6a0;
+  text-shadow: 0 1px 5px #000;
+}
+.pub-admin #departments,
+.pub-admin .to-bar {
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font:
+    17px Georgia,
+    serif;
+  min-height: 44px;
+  padding: 0 16px;
+  color: #f6d8a6;
+  background: #110a06dc;
+  border: 1px solid #ad794c;
+  box-shadow:
+    inset 0 0 0 3px #160c08,
+    inset 0 0 0 4px #dca76529,
+    0 3px 16px #0006;
+  border-radius: 0;
+}
+.pub-admin .to-bar:hover,
+.pub-admin #departments:is(:hover, [aria-expanded="true"]) {
+  background: #40230e;
+  color: #ffe9b2;
+  border-color: var(--gold);
+}
+.pub-admin #departments {
+  justify-self: end;
+}
+.pub-admin #departments svg {
+  width: 17px;
+}
+.pub-admin #departments[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.pub-admin #sections {
+  display: none;
+}
+.pub-admin #sections.expanded {
+  position: absolute;
+  display: grid;
+  top: 70px;
+  right: calc((100% - var(--page)) / 2);
+  z-index: 5;
+  background: #170e09;
+  padding: 8px;
+  gap: 1px;
+  border: 1px solid var(--brass);
+  box-shadow: 0 13px 35px #000b;
+}
+.pub-admin #sections :is(a, button) {
+  padding: 12px 22px;
+  text-align: left;
+  border: 0;
+  border-radius: 0;
+  font:
+    16px Georgia,
+    serif;
+}
+.pub-admin #sections a {
+  border-bottom: 1px solid var(--line);
+  color: var(--gold);
+}
+.pub-admin #sections .selected,
+.pub-admin #sections a:hover {
+  color: #ffdc95;
+  background: #493019;
+}
+.pub-admin main {
+  width: var(--page);
+  margin: 0 auto;
+  padding-bottom: 48px;
+}
+.pub-admin #code {
+  display: none;
+}
+.pub-admin h1 {
+  text-align: center;
+  text-shadow: 0 3px 18px #000;
+  color: #ffebca;
+  font:
+    400 clamp(36px, 4.1vw, 64px)/1.1 Georgia,
+    serif;
+  letter-spacing: 0.095em;
+  text-transform: uppercase;
+  margin: 2px 0 6px;
+}
+.pub-admin .pub-sigil {
+  display: block;
+  color: #db9c52;
+  width: min(330px, 55vw);
+  height: auto;
+  margin: 0 auto 20px;
+  stroke-width: 1;
+}
+.pub-admin #tabs {
+  flex-wrap: nowrap;
+  gap: 0;
+  position: relative;
+  border: 1px solid var(--brass);
+  border-bottom: none;
+  background: linear-gradient(180deg, #291a10ed, #18100bf7);
+  padding: 0 22px;
+}
+.pub-admin #tabs button {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 62px;
+  padding: 0 26px;
+  color: #cfbaa0;
+  font:
+    20px Georgia,
+    serif;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.pub-admin #tabs button:is(:hover, .selected) {
+  color: #ffd58b;
+  background: linear-gradient(transparent, #fca53b19);
+}
+.pub-admin #tabs button.selected:before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #f7b357 18%,
+    #ffda88 50%,
+    #f7b357 82%,
+    transparent
+  );
+}
+.pub-admin #tabs button.selected:after {
+  content: "";
+  position: absolute;
+  bottom: -3px;
+  width: 7px;
+  height: 7px;
+  background: #ffdb95;
+  transform: rotate(45deg);
+  box-shadow: 0 0 8px #f7a640;
+}
+.pub-admin #tabs svg {
+  width: 23px;
+  height: 23px;
+}
+.pub-admin section,
+.pub-admin dialog {
+  background: #160f0bf7;
+  color: #f6e5c7;
+  margin-top: 0;
+  border: 1px solid var(--brass);
+  border-radius: 0;
+  box-shadow: 0 22px 56px #0008;
+}
+.pub-admin section {
+  border-top: 1px solid var(--line);
+}
+.pub-admin .tools {
+  padding: 18px 24px;
+  gap: 12px;
+  background: #20150ef2;
+}
+.pub-admin #search {
+  min-width: 0;
+  flex: 1;
+  padding-left: 44px;
+  background: #100b08
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23d2a468' fill='none' stroke-width='1.7'%3E%3Ccircle cx='10.5' cy='10.5' r='7.5'/%3E%3Cpath d='m16 16 6 6'/%3E%3C/svg%3E")
+    15px center / 19px no-repeat;
+}
+.pub-admin #state,
+.pub-admin #sort {
+  width: 164px;
+}
+.pub-admin #add,
+.pub-admin #save {
+  background: linear-gradient(#ffda93, #df9e4f);
+  color: #281608;
+  border: 1px solid #ffdc93;
+  box-shadow:
+    inset 0 0 0 2px #c38947,
+    inset 0 0 0 3px #ffdb8f;
+  min-height: 44px;
+  font:
+    600 16px Georgia,
+    serif;
+  padding: 10px 20px;
+}
+.pub-admin #add:hover,
+.pub-admin #save:hover {
+  filter: brightness(1.13);
+}
+.pub-admin table {
+  font-variant-numeric: tabular-nums;
+}
+.pub-admin :is(th, td) {
+  border-color: var(--line);
+  padding: 13px 16px;
+  color: #e5d6c3;
+  font-size: 15px;
+}
+.pub-admin th {
+  background: #2e1f13;
+  color: #e3bd83;
+  font:
+    16px Georgia,
+    serif;
+  border-top: 1px solid #78512f75;
+}
+.pub-admin :is(th, td):first-child {
+  width: 60px;
+  text-align: center;
+  padding-left: 22px;
+  color: #ba9768;
+}
+.pub-admin :is(th, td):nth-child(2) {
+  width: 34%;
+}
+.pub-admin td:nth-child(2) {
+  font:
+    18px/1.3 Georgia,
+    serif;
+  color: #fff0d4;
+  overflow-wrap: anywhere;
+  max-width: 380px;
+}
+.pub-admin td small {
+  font:
+    13px/1.3 "Segoe UI",
+    Arial,
+    sans-serif;
+  color: var(--muted);
+  margin: 3px 0 0 61px;
+}
+.pub-admin td:nth-child(4) {
+  color: #d4c2aa;
+}
+.pub-admin tbody tr {
+  background: linear-gradient(100deg, #3b211020, transparent);
+  transition: background-color 0.15s;
+}
+.pub-admin tbody tr:hover {
+  background-color: #3724148c;
+}
+.pub-admin .pub-art {
+  display: grid;
+  place-items: center;
+  float: left;
+  width: 46px;
+  height: 46px;
+  margin: 0 15px 0 0;
+  background: url(/pub/labels.webp) 0 0/300% 200%;
+  box-shadow:
+    inset 0 0 0 1px #e6b26f96,
+    inset 0 0 8px #110805b8;
+  border-radius: 5px;
+}
+.pub-admin .pub-art.symbol,
+.pub-admin .guest {
+  color: #ffcc74;
+  background: radial-gradient(#613912, #241206);
+  box-shadow:
+    inset 0 0 0 1px #ae733c99,
+    inset 0 0 0 4px #20110b71,
+    inset 0 0 0 5px #ffdf9225;
+}
+.pub-admin .guest {
+  border-radius: 50%;
+  font:
+    24px Georgia,
+    serif;
+}
+.pub-admin .pub-art.flask {
+  background: radial-gradient(#613f8d, #201337);
+  color: #e2c1ff;
+}
+.pub-admin .pub-art.anchor {
+  background: radial-gradient(#22526a, #061827);
+  color: #a6e2fc;
+}
+.pub-admin td:nth-child(4) {
+  white-space: nowrap;
+}
+.pub-admin .pub-art svg {
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.45;
+}
+.pub-admin td:nth-child(5) {
+  color: #bfaa95;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.pub-admin td.live:nth-child(5) {
+  color: #b6d998;
+}
+.pub-admin td:nth-child(5):before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-right: 8px;
+  vertical-align: 2px;
+}
+.pub-admin :is(th, td):last-child {
+  width: 240px;
+  padding-right: 24px;
+}
+.pub-admin td button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  vertical-align: middle;
+  gap: 7px;
+  padding: 0 9px;
+  min-width: 36px;
+  height: 36px;
+  margin: 0 5px 0 0;
+  color: #edc188;
+  background: #24180f;
+  border: 1px solid #7955309e;
+  font-size: 14px;
+}
+.pub-admin td button:last-child {
+  margin: 0;
+}
+.pub-admin td button.delete {
+  color: #e79c81;
+}
+.pub-admin td button svg {
+  width: 17px;
+  height: 17px;
+}
+.pub-admin td.pub-empty {
+  white-space: normal;
+  width: auto;
+  padding: 44px 14px;
+}
+.pub-admin footer {
+  padding: 16px 24px;
+  color: var(--muted);
+  font-size: 14px;
+  background: #21160f;
+}
+.pub-admin footer button {
+  font-size: 19px;
+  padding: 4px 11px;
+  color: var(--gold);
+}
+.pub-admin dialog {
+  margin: auto;
+  padding: 28px;
+  width: min(460px, 94%);
+  background: linear-gradient(#2c1b10, #160f0b);
+  box-shadow:
+    inset 0 0 0 5px #180e08,
+    inset 0 0 0 6px #bd854352,
+    0 13px 50px #000a;
+}
+.pub-admin dialog::backdrop {
+  background: #080401bd;
+  backdrop-filter: blur(5px);
+}
+.pub-admin dialog h2 {
+  color: #ffe0a6;
+  margin: 0 0 20px;
+  font:
+    28px Georgia,
+    serif;
+}
+.pub-admin dialog input {
+  accent-color: #edb873;
+}
+.pub-admin dialog input[type="checkbox"] {
+  height: 18px;
+  width: 18px;
+  vertical-align: middle;
+}
+.pub-admin #pub-help {
+  font-size: 14px;
+  color: var(--muted);
+}
+.pub-admin [role="alert"] {
+  color: #ffaf95;
+}
+.pub-admin #save {
+  float: right;
+}
+
+@media (max-width: 1050px) {
+  body.pub-admin {
+    --page: 94vw;
+  }
+  .pub-admin .ministry {
+    letter-spacing: 0.13em;
+  }
+  .pub-admin #state,
+  .pub-admin #sort {
+    width: 142px;
+  }
+  .pub-admin :is(td, th) {
+    padding: 12px 8px;
+    font-size: 14px;
+  }
+  .pub-admin :is(td, th):first-child {
+    width: 42px;
+    padding-left: 8px;
+  }
+  .pub-admin :is(td, th):last-child {
+    width: 220px;
+    padding-right: 12px;
+  }
+  .pub-admin td:nth-child(2) {
+    font-size: 16px;
+  }
+}
+@media (max-width: 890px) {
+  .pub-admin #pub-header {
+    grid-template-columns: 1fr auto;
+    height: 74px;
+  }
+  .pub-admin .ministry {
+    display: none;
+  }
+  .pub-admin .tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 15px;
+    gap: 10px;
+  }
+  .pub-admin #state,
+  .pub-admin #sort,
+  .pub-admin #add {
+    width: 100%;
+  }
+  .pub-admin #search {
+    width: 100%;
+  }
+  .pub-admin #sort {
+    grid-area: 2/2;
+  }
+  .pub-admin #state {
+    grid-area: 2/1;
+  }
+  .pub-admin thead,
+  .pub-admin td:first-child:not(.pub-empty) {
+    display: none;
+  }
+  .pub-admin :is(table, tbody) {
+    display: block;
+  }
+  .pub-admin tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    align-items: center;
+    gap: 12px 6px;
+    padding: 16px;
+    border-top: 1px solid #73502d99;
+  }
+  .pub-admin tbody tr td:nth-child(n) {
+    width: auto;
+    max-width: none;
+    padding: 0;
+    border: none;
+  }
+  .pub-admin td:is(:nth-child(2), :last-child) {
+    grid-column: 1/-1;
+  }
+  .pub-admin td:nth-child(2) {
+    font-size: 18px;
+  }
+  .pub-admin td:nth-child(3)[data-unit="Визиты"]:before {
+    content: "Визиты · ";
+  }
+  .pub-admin td:nth-child(3)[data-unit="мл"]:after {
+    content: " мл";
+  }
+  .pub-admin td:last-child {
+    display: flex;
+    gap: 8px;
+  }
+  .pub-admin td button {
+    margin: 0;
+    min-width: 44px;
+    height: 40px;
+  }
+  .pub-admin td button:first-child {
+    margin-right: auto;
+  }
+  .pub-admin footer {
+    padding: 14px;
+  }
+  .pub-admin td.pub-empty {
+    display: block;
+  }
+}
+@media (max-width: 580px) {
+  body.pub-admin {
+    --page: 93vw;
+  }
+  .pub-admin:before {
+    background:
+      linear-gradient(#0b050469, #10080576 145px, #0b0706 490px),
+      url(/pub/tavern.webp) center -45px / auto 450px no-repeat;
+  }
+  .pub-admin #departments,
+  .pub-admin .to-bar {
+    font-size: 15px;
+    gap: 7px;
+    min-height: 40px;
+    padding: 0 10px;
+  }
+  .pub-admin #departments svg:first-child {
+    display: none;
+  }
+  .pub-admin h1 {
+    font-size: clamp(28px, 8vw, 40px);
+    margin-top: 12px;
+  }
+  .pub-admin .pub-sigil {
+    margin-bottom: 18px;
+  }
+  .pub-admin #tabs {
+    padding: 0 6px;
+  }
+  .pub-admin #tabs button {
+    flex: 1;
+    font-size: 17px;
+    gap: 7px;
+    padding: 0;
+    min-height: 52px;
+  }
+  .pub-admin #tabs svg {
+    width: 19px;
+    height: 19px;
+  }
+  .pub-admin #add,
+  .pub-admin #search {
+    grid-column: 1/-1;
+  }
+  .pub-admin :is(select, input) {
+    font-size: 16px;
+    padding: 0 9px;
+  }
+  .pub-admin .tools {
+    padding: 13px;
+    gap: 9px;
+  }
+  .pub-admin #search {
+    background-position: 10px center;
+    padding-left: 36px;
+    font-size: 15px;
+  }
+  .pub-admin td:nth-child(5) {
+    font-size: 13px;
+  }
+  .pub-admin td:nth-child(5):before {
+    margin-right: 5px;
+  }
+  .pub-admin td:nth-child(3),
+  .pub-admin td:nth-child(4) {
+    font-size: 13px;
+  }
+  .pub-admin #count {
+    font-size: 13px;
+  }
+  .pub-admin td button.edit {
+    flex: 1;
+  }
+  .pub-admin #save {
+    padding: 10px 12px;
+  }
+  .pub-admin dialog {
+    padding: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pub-admin * {
+    transition: none !important;
+  }
+}

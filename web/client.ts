@@ -29,6 +29,126 @@ function button(label: string, action: () => void, selected = false) {
   b.classList.toggle("selected", selected);
   return b;
 }
+const pubIcons = {
+  drinks:
+    '<path d="M4 8v11a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8m0 2h2a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3h-2M8 11v6m5-6v6"/><path d="M4 8a3 3 0 0 1 1-6 4 4 0 0 1 6 1 3 3 0 0 1 5 0 2.6 2.6 0 0 1 1 5Z"/>',
+  visitors:
+    '<circle cx="9" cy="8" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-5h2a6 6 0 0 1 6 5v2m0-17a4 4 0 0 1 0 8m2 3a5 5 0 0 1 4 5v1"/>',
+  edit: '<path d="m15 5 4 4m-2-6 4 4L8 20l-5 1 1-5z"/>',
+  toggle: '<path d="M12 2v10M6.5 5.5a9 9 0 1 0 11 0"/>',
+  delete: '<path d="M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15M10 10v7m4-7v7"/>',
+  flask:
+    '<path d="M9 3h6M10 3v6l-5 7q-2 5 3 5h8q5 0 3-5l-5-7V3"/><path d="M7 14q3-2 5 0t5 0l2 4q0 3-4 3H8q-5 0-1-7" fill="currentColor" opacity=".8"/><path d="M10 16v1m4-6v.4"/>',
+  wheat:
+    '<path d="M12 22V8m0 1Q7 6 12 2q5 4 0 7Zm0 5Q5 14 5 7q7 1 7 7Zm0 5q-7 0-7-6 6 0 7 6Zm0-5q7 0 7-7-7 1-7 7Zm0 5q7 0 7-6-6 0-7 6Z"/>',
+  anchor:
+    '<circle cx="12" cy="5" r="3"/><path d="M12 8v13M7 11h10M3 14q9 14 18 0m-18 4v-4h4m10 0h4v4"/>',
+};
+function pubIcon(key: keyof typeof pubIcons) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = pubIcons[key];
+  return svg;
+}
+
+const adminTitle = document.title;
+const isPub = () => document.body.classList.contains("pub-admin");
+const menuButton = el<HTMLButtonElement>("#departments");
+function showDepartments(open: boolean) {
+  menuButton.setAttribute("aria-expanded", String(open));
+  el("#sections").classList.toggle("expanded", open);
+}
+menuButton.onclick = () =>
+  showDepartments(menuButton.getAttribute("aria-expanded") !== "true");
+document.addEventListener("click", (event) => {
+  if (isPub() && !(event.target as Element).closest("#departments, #sections"))
+    showDepartments(false);
+});
+document.addEventListener("keydown", (event) => {
+  if (
+    event.key === "Escape" &&
+    menuButton.getAttribute("aria-expanded") === "true"
+  ) {
+    showDepartments(false);
+    menuButton.focus();
+  }
+});
+function setupPub() {
+  const pub = current().path.startsWith("pub/");
+  showDepartments(false);
+  document.body.classList.toggle("pub-admin", pub);
+  document.title = pub
+    ? groups[group].title + " · Управление пабом"
+    : adminTitle;
+  el("#add").textContent = pub
+    ? tab
+      ? "＋ Добавить посетителя"
+      : "＋ Добавить напиток"
+    : "＋ Добавить";
+  el("th:nth-child(2)").textContent =
+    pub && tab ? "Имя и теги" : "Название и теги";
+  input("search").placeholder =
+    pub ? (tab ? "Имя или тег" : "Название или тег") : "Поиск по названию и тегам";
+  el("#name-label").textContent = pub && tab ? "Имя" : "Название";
+  el("#pub-help").hidden = !pub || !!tab;
+  if (!pub) return;
+  const home = document.createElement("a");
+  home.href = "/";
+  home.textContent = "Выбор отдела";
+  el("#sections").prepend(home);
+  el("#tabs")
+    .querySelectorAll("button")
+    .forEach((b, i) => {
+      b.prepend(pubIcon(i ? "visitors" : "drinks"));
+      b.setAttribute("aria-pressed", String(i === tab));
+    });
+
+}
+
+function pubRow(row: HTMLTableRowElement, x: Row) {
+  const art = document.createElement("span");
+  art.className = "pub-art";
+  art.setAttribute("aria-hidden", "true");
+  const tile = [
+    "Лагер",
+    "Вайсбир",
+    "Красный эль",
+    "IPA",
+    "Стаут",
+    "Крик",
+  ].findIndex((tag) => x.tags.includes(tag));
+  if (tab) {
+    art.classList.add("guest");
+    art.textContent = x.name.slice(0, 1).toUpperCase();
+  } else if (tile >= 0) {
+    art.style.backgroundPosition =
+      (tile % 3) * 50 + "% " + (tile < 3 ? 0 : 100) + "%";
+  } else {
+    const symbol = x.name.includes("Мана")
+      ? "flask"
+      : x.name.includes("Квас")
+        ? "wheat"
+        : x.name.includes("Балласт")
+          ? "anchor"
+          : "drinks";
+    art.classList.add("symbol", symbol);
+    art.append(pubIcon(symbol));
+  }
+  row.cells[1].prepend(art);
+  row.cells[2].dataset.unit = tab ? "Визиты" : "мл";
+  row.cells[3].textContent = x.date.split("-").reverse().join(".");
+  const keys = ["edit", "toggle", "delete"] as const;
+  row.cells[5].querySelectorAll("button").forEach((b, i) => {
+    const label = b.textContent!;
+    b.title = label;
+    b.setAttribute("aria-label", label + " «" + x.name + "»");
+    b.className = keys[i];
+    b.replaceChildren(pubIcon(keys[i]));
+    if (i === 0) b.append(label);
+  });
+}
+
 function navigate(g: number, t: number) {
   group = g;
   tab = t;
@@ -67,6 +187,7 @@ function navigate(g: number, t: number) {
       ? "Герои Доты"
       : "Мемы про Доту"
     : groups[g].title;
+  setupPub();
   const isBarotrauma = current().path.startsWith("barotrauma/");
   document.body.classList.toggle("barotrauma", isBarotrauma);
   el<HTMLElement>("#baro-brief").hidden = !isBarotrauma;
@@ -105,7 +226,8 @@ async function refresh() {
     if (!items.length) {
       const empty = tbody.insertRow().insertCell();
       empty.colSpan = 6;
-      empty.textContent = "Записей не найдено";
+      empty.className = "pub-empty";
+      empty.textContent = "Нет записей. Измените фильтры или добавьте запись.";
     }
     for (const x of items) {
       const row = tbody.insertRow();
@@ -128,6 +250,7 @@ async function refresh() {
         button(x.active ? "Отключить" : "Включить", () => change(x, "PATCH")),
         button("Удалить", () => change(x, "DELETE")),
       );
+      if (isPub()) pubRow(row, x);
     }
   } catch (e) {
     if (v === version) error(e);
@@ -244,6 +367,9 @@ function edit(x?: Row) {
       : x
         ? "Изменить запись"
         : "Новая запись";
+  if (isPub()) el("body > dialog h2").textContent = isPub()
+    ? (tab ? (x ? "Изменить посетителя" : "Новый посетитель") : (x ? "Изменить напиток" : "Новый напиток"))
+    : (x ? "Изменить запись" : "Новая запись");
   el("#unit").textContent = current().metric;
   input("name").value = x?.name ?? "";
   input("date").value = x?.date ?? new Date().toISOString().slice(0, 10);
