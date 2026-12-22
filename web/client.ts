@@ -52,7 +52,6 @@ function pubIcon(key: keyof typeof pubIcons) {
   return svg;
 }
 
-const adminTitle = document.title;
 const isPub = () => document.body.classList.contains("pub-admin");
 const menuButton = el<HTMLButtonElement>("#departments");
 function showDepartments(open: boolean) {
@@ -78,18 +77,19 @@ function setupPub() {
   const pub = current().path.startsWith("pub/");
   showDepartments(false);
   document.body.classList.toggle("pub-admin", pub);
-  document.title = pub
-    ? groups[group].title + " · Управление пабом"
-    : adminTitle;
-  el("#add").textContent = pub
-    ? tab
+  if (pub) {
+    document.title = groups[group].title + " · Управление пабом";
+    el("#add").textContent = tab
       ? "＋ Добавить посетителя"
-      : "＋ Добавить напиток"
-    : "＋ Добавить";
+      : "＋ Добавить напиток";
+  }
   el("th:nth-child(2)").textContent =
     pub && tab ? "Имя и теги" : "Название и теги";
-  input("search").placeholder =
-    pub ? (tab ? "Имя или тег" : "Название или тег") : "Поиск по названию и тегам";
+  input("search").placeholder = pub
+    ? tab
+      ? "Имя или тег"
+      : "Название или тег"
+    : "Поиск по названию и тегам";
   el("#name-label").textContent = pub && tab ? "Имя" : "Название";
   el("#pub-help").hidden = !pub || !!tab;
   if (!pub) return;
@@ -103,7 +103,6 @@ function setupPub() {
       b.prepend(pubIcon(i ? "visitors" : "drinks"));
       b.setAttribute("aria-pressed", String(i === tab));
     });
-
 }
 
 function pubRow(row: HTMLTableRowElement, x: Row) {
@@ -194,7 +193,8 @@ function navigate(g: number, t: number) {
   el<HTMLElement>("#baro-fun").hidden = !isBarotrauma;
   el<HTMLElement>("#table-view").hidden = isBarotrauma;
   el("#metric").textContent = current().metric;
-  el("#baro-list-title").textContent = current().title === "Экипаж" ? "ЛИЧНЫЙ СОСТАВ" : "ОТЧЁТЫ ОБ ИНЦИДЕНТАХ";
+  el("#baro-list-title").textContent =
+    current().title === "Экипаж" ? "ЛИЧНЫЙ СОСТАВ" : "ОТЧЁТЫ ОБ ИНЦИДЕНТАХ";
   void refresh();
 }
 async function refresh() {
@@ -226,7 +226,7 @@ async function refresh() {
     if (!items.length) {
       const empty = tbody.insertRow().insertCell();
       empty.colSpan = 6;
-      empty.className = "pub-empty";
+      if (isPub()) empty.className = "pub-empty";
       empty.textContent = "Нет записей. Измените фильтры или добавьте запись.";
     }
     for (const x of items) {
@@ -264,20 +264,51 @@ function renderBaroCards(items: Row[]) {
   for (const x of items) {
     const card = document.createElement("article");
     card.className = "crew-card";
-    const top = document.createElement("div"); top.className = "crew-card-top";
-    const icon = document.createElement("span"); icon.className = "crew-icon"; icon.textContent = icons[(x.id - 1) % icons.length];
-    const id = document.createElement("small"); id.textContent = "ДОСЬЕ №" + String(x.id).padStart(3, "0");
-    const state = document.createElement("span"); state.className = x.active ? "crew-state active" : "crew-state"; state.textContent = x.active ? "НА СЛУЖБЕ" : "ВНЕ СМЕНЫ";
+    const top = document.createElement("div");
+    top.className = "crew-card-top";
+    const icon = document.createElement("span");
+    icon.className = "crew-icon";
+    icon.textContent = icons[(x.id - 1) % icons.length];
+    const id = document.createElement("small");
+    id.textContent = "ДОСЬЕ №" + String(x.id).padStart(3, "0");
+    const state = document.createElement("span");
+    state.className = x.active ? "crew-state active" : "crew-state";
+    state.textContent = x.active ? "НА СЛУЖБЕ" : "ВНЕ СМЕНЫ";
     top.append(icon, id, state);
-    const title = document.createElement("h3"); title.textContent = x.name;
-    const tags = document.createElement("div"); tags.className = "crew-tags";
-    for (const tag of x.tags) { const chip = document.createElement("span"); chip.textContent = tag; tags.append(chip); }
-    const meta = document.createElement("div"); meta.className = "crew-meta"; meta.textContent = (current().title === "Экипаж" ? "Налёт: " : "Ущерб: ") + x.value + " · " + x.date;
-    const actions = document.createElement("div"); actions.className = "crew-actions";
-    actions.append(button("Изменить досье", () => edit(x)), button(x.active ? "Снять со смены" : "Вернуть в строй", () => change(x, "PATCH")), button("Списать", () => change(x, "DELETE")));
-    card.append(top, title, tags, meta, actions); host.append(card);
+    const title = document.createElement("h3");
+    title.textContent = x.name;
+    const tags = document.createElement("div");
+    tags.className = "crew-tags";
+    for (const tag of x.tags) {
+      const chip = document.createElement("span");
+      chip.textContent = tag;
+      tags.append(chip);
+    }
+    const meta = document.createElement("div");
+    meta.className = "crew-meta";
+    meta.textContent =
+      (current().title === "Экипаж" ? "Налёт: " : "Ущерб: ") +
+      x.value +
+      " · " +
+      x.date;
+    const actions = document.createElement("div");
+    actions.className = "crew-actions";
+    actions.append(
+      button("Изменить досье", () => edit(x)),
+      button(x.active ? "Снять со смены" : "Вернуть в строй", () =>
+        change(x, "PATCH"),
+      ),
+      button("Списать", () => change(x, "DELETE")),
+    );
+    card.append(top, title, tags, meta, actions);
+    host.append(card);
   }
-  if (!items.length) { const empty = document.createElement("p"); empty.className = "baro-empty"; empty.textContent = "Ничего не найдено. Даже сонар молчит."; host.append(empty); }
+  if (!items.length) {
+    const empty = document.createElement("p");
+    empty.className = "baro-empty";
+    empty.textContent = "Ничего не найдено. Даже сонар молчит.";
+    host.append(empty);
+  }
 }
 
 for (const id of ["search", "state", "sort"])
@@ -367,9 +398,14 @@ function edit(x?: Row) {
       : x
         ? "Изменить запись"
         : "Новая запись";
-  if (isPub()) el("body > dialog h2").textContent = isPub()
-    ? (tab ? (x ? "Изменить посетителя" : "Новый посетитель") : (x ? "Изменить напиток" : "Новый напиток"))
-    : (x ? "Изменить запись" : "Новая запись");
+  if (isPub())
+    el("body > dialog h2").textContent = tab
+      ? x
+        ? "Изменить посетителя"
+        : "Новый посетитель"
+      : x
+        ? "Изменить напиток"
+        : "Новый напиток";
   el("#unit").textContent = current().metric;
   input("name").value = x?.name ?? "";
   input("date").value = x?.date ?? new Date().toISOString().slice(0, 10);
@@ -384,7 +420,9 @@ function edit(x?: Row) {
     event.preventDefault();
     input("save").disabled = true;
     try {
-      const file = el("#picture").hidden ? undefined : input("image").files?.[0];
+      const file = el("#picture").hidden
+        ? undefined
+        : input("image").files?.[0];
       const image = file
         ? await shrink(file)
         : input("noimage").checked
@@ -496,28 +534,54 @@ const chatLines = [
 ];
 function addRadioLine(line: string[]) {
   const feed = el<HTMLDivElement>("#baro-feed");
-  const item = document.createElement("div"); item.className = "radio-line";
-  const who = document.createElement("b"); who.textContent = line[0]; who.style.color = line[2];
-  const msg = document.createElement("span"); msg.textContent = line[1];
-  item.append(who, msg); feed.prepend(item);
+  const item = document.createElement("div");
+  item.className = "radio-line";
+  const who = document.createElement("b");
+  who.textContent = line[0];
+  who.style.color = line[2];
+  const msg = document.createElement("span");
+  msg.textContent = line[1];
+  item.append(who, msg);
+  feed.prepend(item);
   while (feed.children.length > 4) feed.lastElementChild?.remove();
 }
 chatLines.slice(0, 3).forEach(addRadioLine);
 input("sonar-btn").onclick = () => {
-  document.body.classList.remove("sonar-ping"); void document.body.offsetWidth; document.body.classList.add("sonar-ping");
+  document.body.classList.remove("sonar-ping");
+  void document.body.offsetWidth;
+  document.body.classList.add("sonar-ping");
   const line = chatLines[Math.floor(Math.random() * chatLines.length)];
-  el("#sonar-readout").textContent = ["Контакт на 2 часах", "Что-то большое. Очень.", "Пинг… пинг… HONK?", "Обнаружена картошка"][Math.floor(Math.random() * 4)];
-  addRadioLine(line); window.setTimeout(() => document.body.classList.remove("sonar-ping"), 1500);
+  el("#sonar-readout").textContent = [
+    "Контакт на 2 часах",
+    "Что-то большое. Очень.",
+    "Пинг… пинг… HONK?",
+    "Обнаружена картошка",
+  ][Math.floor(Math.random() * 4)];
+  addRadioLine(line);
+  window.setTimeout(() => document.body.classList.remove("sonar-ping"), 1500);
 };
 input("shift-btn").onclick = () => {
-  const lines = [["КАПИТАН", "Новая смена назначена. Старую не нашли."], ["МЕХАНИК", "Я ухожу спать. Если реактор заговорит — не отвечайте."], ["КЛОУН", "Я теперь старший помощник. HONK."], ["МЕДИК", "Все здоровы. По документам."]];
-  const next = lines[Math.floor(Math.random() * lines.length)]; addRadioLine([next[0], next[1], "#b5d8d8"]);
+  const lines = [
+    ["КАПИТАН", "Новая смена назначена. Старую не нашли."],
+    ["МЕХАНИК", "Я ухожу спать. Если реактор заговорит — не отвечайте."],
+    ["КЛОУН", "Я теперь старший помощник. HONK."],
+    ["МЕДИК", "Все здоровы. По документам."],
+  ];
+  const next = lines[Math.floor(Math.random() * lines.length)];
+  addRadioLine([next[0], next[1], "#b5d8d8"]);
 };
 input("panic-btn").onclick = () => {
   document.body.classList.add("panic-flash");
-  addRadioLine(["СИСТЕМА", "ТРЕВОГА! Кто-то нажал кнопку. Кто именно — уже неважно.", "#ff796f"]);
+  addRadioLine([
+    "СИСТЕМА",
+    "ТРЕВОГА! Кто-то нажал кнопку. Кто именно — уже неважно.",
+    "#ff796f",
+  ]);
   input("panic-btn").textContent = "🚨 ТРЕВОГА УЖЕ ИДЁТ";
-  window.setTimeout(() => { document.body.classList.remove("panic-flash"); input("panic-btn").textContent = "⚠ НЕ НАЖИМАТЬ"; }, 2300);
+  window.setTimeout(() => {
+    document.body.classList.remove("panic-flash");
+    input("panic-btn").textContent = "⚠ НЕ НАЖИМАТЬ";
+  }, 2300);
 };
 
 api<Section[]>("/api")

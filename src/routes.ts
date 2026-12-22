@@ -9,6 +9,17 @@ export function mount(app: App, dir: string, r: Resource) {
   const path = "/api/" + r.path,
     one = path + "/:id";
   const store = new Store(join(dir, r.path + ".json"));
+  const orders = r.path === "army/requests";
+  function checkQuantity(row: Item) {
+    if (
+      orders &&
+      (!Number.isSafeInteger(row.value) ||
+        row.value < 0 ||
+        (row.issued ?? 0) > row.value)
+    )
+      throw new Failure(422, "Проверьте запрошенное и выданное количество");
+    return row;
+  }
   function find(rows: Item[], id: string) {
     const row = rows.find((x) => x.id === Number(id));
     if (!row) throw new Failure(404, "Запись не найдена");
@@ -26,7 +37,7 @@ export function mount(app: App, dir: string, r: Resource) {
         req.body,
         rows.reduce((max, x) => Math.max(max, x.id), 0) + 1,
       );
-      rows.push(row);
+      rows.push(checkQuantity(row));
       return row;
     });
     res.status(201).json(created);
@@ -35,14 +46,14 @@ export function mount(app: App, dir: string, r: Resource) {
     res.json(
       await store.update((rows) => {
         const row = find(rows, req.params.id);
-        return Object.assign(row, validate(req.body, row.id));
+        return checkQuantity(Object.assign(row, validate(req.body, row.id)));
       }),
     ),
   );
   app.patch(one, async (req, res) => {
     const patch = req.body as { toggle?: unknown; delta?: unknown } | null;
     const delta = patch?.delta;
-    if (patch?.toggle !== true && delta !== 1 && delta !== -1)
+    if (patch?.toggle !== true && (!orders || (delta !== 1 && delta !== -1)))
       throw new Failure(422, "Нужно toggle: true или delta: 1 / -1");
     res.json(
       await store.update((rows) => {
@@ -50,7 +61,7 @@ export function mount(app: App, dir: string, r: Resource) {
         if (patch?.toggle === true) row.active = !row.active;
         else {
           // Неидемпотентно: каждый вызов меняет число выданных
-          const next = (row.issued ?? NaN) + (delta as number);
+          const next = (row.issued ?? 0) + (delta as number);
           if (!(next >= 0 && next <= row.value))
             throw new Failure(422, "Выдано должно быть от 0 до запрошенного");
           row.issued = next;

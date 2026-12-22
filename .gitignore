@@ -5,3 +5,5 @@ dist/
 *.log
 
 .taste-skill/
+.idea/
+homepage.patch
