@@ -1,0 +1,28 @@
+import { Item } from "./types";
+import { Failure } from "./error";
+export function validate(data: unknown, id: number): Item {
+  const x = data as Partial<Item> | null;
+  if (
+    !x ||
+    typeof x.name !== "string" ||
+    !x.name.trim() ||
+    typeof x.value !== "number" ||
+    !Number.isFinite(x.value) ||
+    typeof x.active !== "boolean" ||
+    typeof x.date !== "string" ||
+    !/^\d{4}-\d\d-\d\d$/.test(x.date) ||
+    !Number.isFinite(Date.parse(x.date)) ||
+    new Date(x.date).toISOString().slice(0, 10) !== x.date ||
+    !Array.isArray(x.tags) ||
+    !x.tags.every((t) => typeof t === "string")
+  )
+    throw new Failure(422, "Проверьте поля записи");
+  return {
+    id,
+    name: x.name.trim(),
+    value: x.value,
+    active: x.active,
+    date: x.date,
+    tags: x.tags,
+  };
+}
