@@ -47,3 +47,65 @@ function navigate(g: number, t: number) {
   el("#metric").textContent = current().metric;
   void refresh();
 }
+async function refresh() {
+  const v = ++version;
+  el("#error").textContent = "";
+  const tbody = el<HTMLTableSectionElement>("tbody");
+  tbody.replaceChildren();
+  const q = new URLSearchParams({
+    q: input("search").value,
+    page: String(page),
+    limit: "8",
+    sort: input("sort").value,
+  });
+  if (input("state").value) q.set("active", input("state").value);
+  try {
+    const { items, total } = await api<{ items: Row[]; total: number }>(
+      path() + "?" + q,
+    );
+    if (v !== version) return;
+    if (page > 1 && !items.length) {
+      page--;
+      void refresh();
+      return;
+    }
+    el("#count").textContent = "Записей: " + total + " · Страница " + page;
+    input("prev").disabled = page === 1;
+    input("next").disabled = page * 8 >= total;
+    for (const x of items) {
+      const row = tbody.insertRow();
+      row.insertCell().textContent = String(x.id);
+      const name = row.insertCell();
+      name.textContent = x.name;
+      const tags = document.createElement("small");
+      tags.textContent = x.tags.join(" · ");
+      name.append(tags);
+      row.insertCell().textContent = String(x.value);
+      row.insertCell().textContent = x.date;
+      const status = row.insertCell();
+      status.textContent = x.active ? "Активно" : "Отключено";
+      if (x.active) status.className = "live";
+      const actions = row.insertCell();
+      actions.append(
+        button("Изменить", () => edit(x)),
+        button(x.active ? "Отключить" : "Включить", () => change(x, "PATCH")),
+        button("Удалить", () => change(x, "DELETE")),
+      );
+    }
+  } catch (e) {
+    if (v === version) error(e);
+  }
+}
+for (const id of ["search", "state", "sort"])
+  input(id).oninput = () => {
+    page = 1;
+    void refresh();
+  };
+input("prev").onclick = () => {
+  page = Math.max(1, page - 1);
+  void refresh();
+};
+input("next").onclick = () => {
+  page++;
+  void refresh();
+};
