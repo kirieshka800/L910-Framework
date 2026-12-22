@@ -6,6 +6,7 @@ export interface Item {
   active: boolean;
   date: string;
   tags: string[];
+  image?: string;
 }
 export interface Resource {
   path: string;

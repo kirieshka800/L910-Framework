@@ -14,7 +14,10 @@ export function validate(data: unknown, id: number): Item {
     !Number.isFinite(Date.parse(x.date)) ||
     new Date(x.date).toISOString().slice(0, 10) !== x.date ||
     !Array.isArray(x.tags) ||
-    !x.tags.every((t) => typeof t === "string")
+    !x.tags.every((t) => typeof t === "string") ||
+    (x.image !== undefined &&
+      (typeof x.image !== "string" ||
+        !/^(|data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*)$/.test(x.image)))
   )
     throw new Failure(422, "Проверьте поля записи");
   return {
@@ -24,5 +27,6 @@ export function validate(data: unknown, id: number): Item {
     active: x.active,
     date: x.date,
     tags: x.tags,
+    ...(x.image === undefined ? {} : { image: x.image }),
   };
 }

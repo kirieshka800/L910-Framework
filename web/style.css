@@ -885,3 +885,22 @@ body.barotrauma.panic-flash:after { z-index:20; background:repeating-linear-grad
     font-size: 13px;
   }
 }
+
+/* Картинки мемов */
+.dota .thumb {
+  float: left;
+  margin-right: 14px;
+  padding: 2px;
+}
+.thumb img {
+  display: block;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+}
+#viewer img {
+  display: block;
+  max-width: min(640px, 80vw);
+  max-height: 70vh;
+  margin-bottom: 12px;
+}

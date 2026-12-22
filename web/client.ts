@@ -115,6 +115,7 @@ async function refresh() {
       const tags = document.createElement("small");
       tags.textContent = x.tags.join(" · ");
       name.append(tags);
+      if (x.image) name.prepend(thumbnail(x.image, x.name));
       row.insertCell().textContent =
         group === 0 ? x.value.toLocaleString("ru-RU") : String(x.value);
       row.insertCell().textContent = x.date;
@@ -196,6 +197,41 @@ async function change(x: Row, method: "PATCH" | "DELETE") {
   }
 }
 const modal = el<HTMLDialogElement>("body > dialog");
+function thumbnail(src: string, title: string) {
+  const open = document.createElement("button");
+  open.type = "button";
+  open.className = "thumb";
+  open.title = "Открыть картинку";
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = title;
+  open.append(img);
+  open.onclick = () => {
+    const viewer = el<HTMLDialogElement>("#viewer");
+    el<HTMLImageElement>("#viewer img").src = src;
+    viewer.showModal();
+  };
+  return open;
+}
+// Уменьшаем картинку, чтобы запрос уложился в лимит сервера 64 КБ.
+async function shrink(file: File) {
+  const bitmap = await createImageBitmap(file).catch(() => {
+    throw new Error("Не получилось открыть картинку");
+  });
+  const canvas = document.createElement("canvas");
+  for (let side = 640; side >= 160; side -= 80) {
+    const scale = Math.min(1, side / Math.max(bitmap.width, bitmap.height));
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const data = canvas.toDataURL("image/jpeg", 0.8);
+    if (data.length < 50000) return data;
+  }
+  throw new Error("Картинка слишком большая");
+}
 function edit(x?: Row) {
   el("#warning").textContent = "";
   el("body > dialog h2").textContent =
@@ -214,10 +250,20 @@ function edit(x?: Row) {
   input("tags").value = x?.tags.join(", ") ?? "";
   input("value").value = String(x?.value ?? 0);
   input("active").checked = x?.active ?? true;
+  el("#picture").hidden = current().path !== "dota/memes";
+  input("image").value = "";
+  input("noimage").checked = false;
+  el("#noimage-row").hidden = !x?.image;
   el("body > dialog form").onsubmit = async (event) => {
     event.preventDefault();
     input("save").disabled = true;
     try {
+      const file = el("#picture").hidden ? undefined : input("image").files?.[0];
+      const image = file
+        ? await shrink(file)
+        : input("noimage").checked
+          ? ""
+          : undefined;
       await api(path() + (x ? "/" + x.id : ""), x ? "PUT" : "POST", {
         name: input("name").value,
         date: input("date").value,
@@ -227,6 +273,7 @@ function edit(x?: Row) {
           .value.split(",")
           .map((t) => t.trim())
           .filter(Boolean),
+        image,
       });
       modal.close();
       await refresh();

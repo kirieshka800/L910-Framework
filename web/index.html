@@ -63,6 +63,12 @@
         </footer>
       </section>
       <p role="alert" id="error"></p>
+      <dialog id="viewer">
+        <form method="dialog">
+          <img alt="Картинка мема" />
+          <button>Закрыть</button>
+        </form>
+      </dialog>
       <dialog id="decision">
         <form method="dialog">
           <h2 id="question"></h2>
@@ -82,6 +88,10 @@
         ><label>Дата<input id="date" type="date" required /></label
         ><label>Теги через запятую<input id="tags" /></label
         ><label><input id="active" type="checkbox" /> Активно</label>
+        <div id="picture" hidden>
+          <label>Картинка<input id="image" type="file" accept="image/*" /></label>
+          <label id="noimage-row"><input id="noimage" type="checkbox" /> Убрать картинку</label>
+        </div>
         <p role="alert" id="warning"></p>
         <button type="button" id="cancel">Отмена</button>
         <button id="save">Сохранить</button>
