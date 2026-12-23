@@ -1,10 +1,11 @@
-import type { Item as Row, Section, ListPage } from "../shared/contracts";
-import { element as el, input } from "./shared/dom.js";
+import type { Item as Row, Resource, Section, ListPage } from "../shared/contracts";
+import { element as el, input, button } from "./shared/dom.js";
 import { api } from "./shared/http.js";
 import { tileIndex } from "./pub/profiles.js";
 import { soberUp } from "./admin/dota.js";
 import { shrink, thumbnail } from "./admin/images.js";
 import "./admin/radio.js";
+import { renderBaroCards } from "./admin/crew-cards.js";
 
 let groups: Section[] = [],
   group = 0,
@@ -12,16 +13,15 @@ let groups: Section[] = [],
   page = 1,
   version = 0;
 const current = () => groups[group].resources[tab];
-const path = () => "/api/" + current().path;
+interface View {
+  readonly resource: Resource;
+  readonly base: string;
+}
+// Identity changes even when navigating away and back to the same URL.
+let selected: View;
+let formSession = 0;
 function error(e: unknown) {
   el("#error").textContent = String(e);
-}
-function button(label: string, action: () => void, selected = false) {
-  const b = document.createElement("button");
-  b.textContent = label;
-  b.onclick = action;
-  b.classList.toggle("selected", selected);
-  return b;
 }
 const pubIcons = {
   drinks:
@@ -138,6 +138,12 @@ function pubRow(row: HTMLTableRowElement, x: Row) {
 function navigate(g: number, t: number) {
   group = g;
   tab = t;
+  const resource = current();
+  selected = { resource, base: "/api/" + resource.path };
+  ++formSession;
+  if (modal.open) modal.close();
+  const decision = el<HTMLDialogElement>("#decision");
+  if (decision.open) decision.close("");
   const night = current().path.startsWith("sexshop/");
   const dota = current().path.startsWith("dota/");
   document.body.classList.toggle("dota", dota);
@@ -186,6 +192,10 @@ function navigate(g: number, t: number) {
 }
 async function refresh() {
   const v = ++version;
+  const owner = selected;
+  el("#baro-cards").replaceChildren();
+  el("#count").textContent = "Загружаем…";
+  input("prev").disabled = input("next").disabled = true;
   el("#error").textContent = "";
   const tbody = el<HTMLTableSectionElement>("tbody");
   tbody.replaceChildren();
@@ -198,16 +208,19 @@ async function refresh() {
   if (input("state").value) q.set("active", input("state").value);
   try {
     const { items, total } = await api<ListPage<Row>>(
-      path() + "?" + q,
+      owner.base + "?" + q,
     );
-    if (v !== version) return;
+    if (v !== version || selected !== owner) return;
     if (page > 1 && !items.length) {
       page--;
       void refresh();
       return;
     }
     el("#count").textContent = "Записей: " + total + " · Страница " + page;
-    if (document.body.classList.contains("barotrauma")) renderBaroCards(items);
+    const editRow = (row: Row) => edit(owner, row);
+    const changeRow = (row: Row, method: "PATCH" | "DELETE") => change(owner, row, method);
+    if (owner.resource.path.startsWith("barotrauma/"))
+      renderBaroCards(items, owner.resource, editRow, changeRow);
     input("prev").disabled = page === 1;
     input("next").disabled = page * 8 >= total;
     if (!items.length) {
@@ -233,68 +246,14 @@ async function refresh() {
       if (x.active) status.className = "live";
       const actions = row.insertCell();
       actions.append(
-        button("Изменить", () => edit(x)),
-        button(x.active ? "Отключить" : "Включить", () => change(x, "PATCH")),
-        button("Удалить", () => change(x, "DELETE")),
+        button("Изменить", () => editRow(x)),
+        button(x.active ? "Отключить" : "Включить", () => changeRow(x, "PATCH")),
+        button("Удалить", () => changeRow(x, "DELETE")),
       );
       if (isPub()) pubRow(row, x);
     }
   } catch (e) {
     if (v === version) error(e);
-  }
-}
-
-function renderBaroCards(items: Row[]) {
-  const host = el<HTMLDivElement>("#baro-cards");
-  host.replaceChildren();
-  const icons = ["⚓", "🔧", "🩺", "🤡", "🔫", "🫧", "🥔", "🚨"];
-  for (const x of items) {
-    const card = document.createElement("article");
-    card.className = "crew-card";
-    const top = document.createElement("div");
-    top.className = "crew-card-top";
-    const icon = document.createElement("span");
-    icon.className = "crew-icon";
-    icon.textContent = icons[(x.id - 1) % icons.length];
-    const id = document.createElement("small");
-    id.textContent = "ДОСЬЕ №" + String(x.id).padStart(3, "0");
-    const state = document.createElement("span");
-    state.className = x.active ? "crew-state active" : "crew-state";
-    state.textContent = x.active ? "НА СЛУЖБЕ" : "ВНЕ СМЕНЫ";
-    top.append(icon, id, state);
-    const title = document.createElement("h3");
-    title.textContent = x.name;
-    const tags = document.createElement("div");
-    tags.className = "crew-tags";
-    for (const tag of x.tags) {
-      const chip = document.createElement("span");
-      chip.textContent = tag;
-      tags.append(chip);
-    }
-    const meta = document.createElement("div");
-    meta.className = "crew-meta";
-    meta.textContent =
-      (current().title === "Экипаж" ? "Налёт: " : "Ущерб: ") +
-      x.value +
-      " · " +
-      x.date;
-    const actions = document.createElement("div");
-    actions.className = "crew-actions";
-    actions.append(
-      button("Изменить досье", () => edit(x)),
-      button(x.active ? "Снять со смены" : "Вернуть в строй", () =>
-        change(x, "PATCH"),
-      ),
-      button("Списать", () => change(x, "DELETE")),
-    );
-    card.append(top, title, tags, meta, actions);
-    host.append(card);
-  }
-  if (!items.length) {
-    const empty = document.createElement("p");
-    empty.className = "baro-empty";
-    empty.textContent = "Ничего не найдено. Даже сонар молчит.";
-    host.append(empty);
   }
 }
 
@@ -311,7 +270,8 @@ input("next").onclick = () => {
   page++;
   void refresh();
 };
-async function change(x: Row, method: "PATCH" | "DELETE") {
+async function change(owner: View, x: Row, method: "PATCH" | "DELETE") {
+  if (selected !== owner) return;
   const verb =
     method === "DELETE" ? "Удалить" : x.active ? "Отключить" : "Включить";
   if (group === 0) {
@@ -326,19 +286,24 @@ async function change(x: Row, method: "PATCH" | "DELETE") {
     );
     if (decision.returnValue !== "yes") return;
   } else if (!confirm(verb + " «" + x.name + "»?")) return;
+  if (selected !== owner) return;
   try {
     await api(
-      path() + "/" + x.id,
+      owner.base + "/" + x.id,
       method,
       method === "PATCH" ? { toggle: true } : undefined,
     );
-    await refresh();
+    if (selected === owner) await refresh();
   } catch (e) {
-    error(e);
+    if (selected === owner) error(e);
   }
 }
 const modal = el<HTMLDialogElement>("body > dialog");
-function edit(x?: Row) {
+function edit(owner: View, x?: Row) {
+  if (selected !== owner) return;
+  const session = ++formSession;
+  const live = () => selected === owner && session === formSession && modal.open;
+  input("save").disabled = false;
   el("#warning").textContent = "";
   el("body > dialog h2").textContent =
     group === 0
@@ -358,52 +323,57 @@ function edit(x?: Row) {
       : x
         ? "Изменить напиток"
         : "Новый напиток";
-  el("#unit").textContent = current().metric;
+  el("#unit").textContent = owner.resource.metric;
   input("name").value = x?.name ?? "";
   input("date").value = x?.date ?? new Date().toISOString().slice(0, 10);
   input("tags").value = x?.tags.join(", ") ?? "";
   input("value").value = String(x?.value ?? 0);
   input("active").checked = x?.active ?? true;
-  el("#picture").hidden = current().path !== "dota/memes";
+  el("#picture").hidden = owner.resource.path !== "dota/memes";
   input("image").value = "";
   input("noimage").checked = false;
   el("#noimage-row").hidden = !x?.image;
   el("body > dialog form").onsubmit = async (event) => {
     event.preventDefault();
+    if (!live()) return;
     input("save").disabled = true;
     try {
       const file = el("#picture").hidden
         ? undefined
         : input("image").files?.[0];
+      const fields = readFields();
       const image = file
         ? await shrink(file)
         : input("noimage").checked
           ? ""
           : undefined;
-      await api(path() + (x ? "/" + x.id : ""), x ? "PUT" : "POST", {
-        name: input("name").value,
-        date: input("date").value,
-        value: input("value").valueAsNumber,
-        active: input("active").checked,
-        tags: input("tags")
-          .value.split(",")
-          .map((t) => t.trim())
-          .filter(Boolean),
-        image,
-      });
-      modal.close();
-      await refresh();
+      if (!live()) return;
+      await api(owner.base + (x ? "/" + x.id : ""), x ? "PUT" : "POST", { ...fields, image });
+      if (live()) modal.close();
+      if (selected === owner) await refresh();
     } catch (e) {
-      el("#warning").textContent = String(e);
+      if (live()) el("#warning").textContent = String(e);
     } finally {
-      input("save").disabled = false;
+      if (session === formSession) input("save").disabled = false;
     }
   };
   modal.showModal();
 }
+function readFields() {
+  return {
+    name: input("name").value,
+    date: input("date").value,
+    value: input("value").valueAsNumber,
+    active: input("active").checked,
+    tags: input("tags")
+      .value.split(",")
+      .map((t) => t.trim())
+      .filter(Boolean),
+  };
+}
 input("cancel").onclick = () => modal.close();
 modal.addEventListener("focusin", soberUp);
-input("add").onclick = () => edit();
+input("add").onclick = () => { if (selected) edit(selected); };
 api<Section[]>("/api")
   .then((data) => {
     groups = data;

@@ -16,7 +16,7 @@ const pages = { "/": "home", "/admin": "index", "/pub": "pub", "/army": "army" }
 const styles = ["home", "style", "pub", "army"];
 const scripts = ["home", "client", "pub", "army",
   "shared/dom", "shared/http", "shared/effects", "pub/profiles", "pub/motion", "pub/drawing",
-  "admin/dota", "admin/radio", "admin/images"];
+  "admin/dota", "admin/radio", "admin/images", "admin/crew-cards"];
 const images = [
   "dota.png", "barotrauma-bg.png", "hall.jpg", "departments.jpg", "gorynych.jpg",
   ...["tavern", "labels", "tap"].map((name) => "pub/" + name + ".webp"),

@@ -1,5 +1,7 @@
 {$PUBLIC_ORIGIN} {
     encode gzip zstd
     header Strict-Transport-Security "max-age=31536000"
-    reverse_proxy app:3000
+    reverse_proxy app:3000 {
+        header_up X-L910-Client-IP {remote_host}
+    }
 }

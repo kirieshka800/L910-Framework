@@ -38,5 +38,9 @@ export function config(env: NodeJS.ProcessEnv, development = false): RuntimeConf
   }
   if (origin.protocol !== "https:" || origin.origin !== env.PUBLIC_ORIGIN)
     throw new Error("PUBLIC_ORIGIN must be an HTTPS origin without a path or trailing slash");
-  return { host, port, dir, auth: { username, password, origin: origin.origin } };
+  if (env.TRUST_PROXY_CLIENT_IP !== undefined && !["0", "1"].includes(env.TRUST_PROXY_CLIENT_IP))
+    throw new Error("TRUST_PROXY_CLIENT_IP must be 0 or 1");
+  return { host, port, dir, auth: {
+    username, password, origin: origin.origin, trustProxyClientIp: env.TRUST_PROXY_CLIENT_IP === "1",
+  } };
 }

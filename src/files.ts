@@ -20,7 +20,11 @@ export async function read(file: string): Promise<Item[]> {
   }
 }
 
-export async function save(file: string, rows: Item[]) {
-  await writeFile(file + ".tmp", JSON.stringify(rows, null, 2) + "\n", { mode: 0o600 });
+export async function writeAtomic(file: string, text: string) {
+  await writeFile(file + ".tmp", text, { mode: 0o600, flush: true });
   await rename(file + ".tmp", file);
+}
+
+export async function save(file: string, rows: Item[]) {
+  await writeAtomic(file, JSON.stringify(rows, null, 2) + "\n");
 }

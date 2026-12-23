@@ -8,17 +8,19 @@ import { body } from "./body";
 import { mount } from "./routes";
 import { mountAssets } from "./assets";
 import { privatePanel, health, type AdminAuth } from "./access";
+import { auditWrites } from "./audit";
 import { appRoot, config } from "./config";
-import { prepareData, storageReady } from "./data";
+import { prepareData, createReadiness } from "./data";
 
 export function create(dir = resolve(appRoot, "data"), auth?: AdminAuth) {
   const app = new App();
+  const storageReady = createReadiness(dir);
   app.use(headers);
-  if (auth) app.use(privatePanel(auth));
+  if (auth) app.use(privatePanel(auth), auditWrites);
   app.use(checkId, body);
   app.get(health.live, (_, res) => res.json({ status: "ok" }));
   app.get(health.ready, async (_, res) => {
-    const ready = await storageReady(dir);
+    const ready = await storageReady();
     res.status(ready ? 200 : 503).json({ status: ready ? "ready" : "unavailable" });
   });
   app.get("/api", (_, res) => res.json(catalog));
