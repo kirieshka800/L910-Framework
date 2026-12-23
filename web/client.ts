@@ -1,8 +1,11 @@
-type Row = import("../src/types").Item;
-type Section = (typeof import("../src/catalog").catalog)[number];
-const el = <T extends HTMLElement = HTMLElement>(selector: string) =>
-  document.querySelector<T>(selector)!;
-const input = (id: string) => el<HTMLInputElement>("#" + id);
+import type { Item as Row, Section, ListPage } from "../shared/contracts";
+import { element as el, input } from "./shared/dom.js";
+import { api } from "./shared/http.js";
+import { tileIndex } from "./pub/profiles.js";
+import { soberUp } from "./admin/dota.js";
+import { shrink, thumbnail } from "./admin/images.js";
+import "./admin/radio.js";
+
 let groups: Section[] = [],
   group = 0,
   tab = 0,
@@ -12,15 +15,6 @@ const current = () => groups[group].resources[tab];
 const path = () => "/api/" + current().path;
 function error(e: unknown) {
   el("#error").textContent = String(e);
-}
-async function api<T>(url: string, method = "GET", body?: unknown): Promise<T> {
-  const res = await fetch(url, {
-    method,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) throw new Error(((await res.json()) as { error: string }).error);
-  return (res.status === 204 ? undefined : await res.json()) as T;
 }
 function button(label: string, action: () => void, selected = false) {
   const b = document.createElement("button");
@@ -109,14 +103,7 @@ function pubRow(row: HTMLTableRowElement, x: Row) {
   const art = document.createElement("span");
   art.className = "pub-art";
   art.setAttribute("aria-hidden", "true");
-  const tile = [
-    "Лагер",
-    "Вайсбир",
-    "Красный эль",
-    "IPA",
-    "Стаут",
-    "Крик",
-  ].findIndex((tag) => x.tags.includes(tag));
+  const tile = tileIndex(x);
   if (tab) {
     art.classList.add("guest");
     art.textContent = x.name.slice(0, 1).toUpperCase();
@@ -210,7 +197,7 @@ async function refresh() {
   });
   if (input("state").value) q.set("active", input("state").value);
   try {
-    const { items, total } = await api<{ items: Row[]; total: number }>(
+    const { items, total } = await api<ListPage<Row>>(
       path() + "?" + q,
     );
     if (v !== version) return;
@@ -351,41 +338,6 @@ async function change(x: Row, method: "PATCH" | "DELETE") {
   }
 }
 const modal = el<HTMLDialogElement>("body > dialog");
-function thumbnail(src: string, title: string) {
-  const open = document.createElement("button");
-  open.type = "button";
-  open.className = "thumb";
-  open.title = "Открыть картинку";
-  const img = document.createElement("img");
-  img.src = src;
-  img.alt = title;
-  open.append(img);
-  open.onclick = () => {
-    const viewer = el<HTMLDialogElement>("#viewer");
-    el<HTMLImageElement>("#viewer img").src = src;
-    viewer.showModal();
-  };
-  return open;
-}
-// Уменьшаем картинку, чтобы запрос уложился в лимит сервера 64 КБ.
-async function shrink(file: File) {
-  const bitmap = await createImageBitmap(file).catch(() => {
-    throw new Error("Не получилось открыть картинку");
-  });
-  const canvas = document.createElement("canvas");
-  for (let side = 640; side >= 160; side -= 80) {
-    const scale = Math.min(1, side / Math.max(bitmap.width, bitmap.height));
-    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-    const ctx = canvas.getContext("2d")!;
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const data = canvas.toDataURL("image/jpeg", 0.8);
-    if (data.length < 50000) return data;
-  }
-  throw new Error("Картинка слишком большая");
-}
 function edit(x?: Row) {
   el("#warning").textContent = "";
   el("body > dialog h2").textContent =
@@ -450,140 +402,8 @@ function edit(x?: Row) {
   modal.showModal();
 }
 input("cancel").onclick = () => modal.close();
-const drink = el<HTMLButtonElement>("#drink");
-const sober = el<HTMLButtonElement>("#sober");
-const pointer = el("#drift");
-const arrow = el("#drift svg");
-const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-let level = 0,
-  target = 0,
-  previous = 0,
-  fadeAt = 0,
-  frame = 0;
-let mouse: { x: number; y: number } | undefined;
-
-function soberUp() {
-  cancelAnimationFrame(frame);
-  frame = level = target = 0;
-  document.body.classList.remove("floating");
-  document.body.style.removeProperty("--blur");
-  updateGauge(0);
-}
-function updateGauge(percent: number) {
-  el("#buzz").textContent = percent + "%";
-  el(".gauge i").style.width = percent + "%";
-  sober.disabled = percent === 0;
-}
-function sway(now: number) {
-  const dt = Math.max(0, now - previous);
-  previous = now;
-  if (now > fadeAt) target = Math.max(0, target - dt / 9000);
-  level += (target - level) * (1 - Math.exp(-dt / 460));
-  if (!target && level < 0.005) return soberUp();
-  const t = now / 1000;
-  const strength = level * (reduced.matches ? 1.3 : 5);
-  document.body.style.setProperty("--blur", strength.toFixed(2) + "px");
-  updateGauge(Math.max(1, Math.round(100 * level)));
-  const floating = !!mouse && !reduced.matches && level > 0.01;
-  document.body.classList.toggle("floating", floating);
-  if (mouse && floating) {
-    const { x, y } = mouse;
-    pointer.style.transform = "translate3d(" + x + "px," + y + "px,0)";
-    const dx = (Math.sin(t * 2.7) * 23 + Math.cos(t * 1.3) * 9) * level;
-    const dy = Math.cos(t * 3.4) * 17 * level;
-    arrow.style.transform =
-      "translate(" +
-      dx +
-      "px," +
-      dy +
-      "px) rotate(" +
-      Math.sin(t * 2) * level * 13 +
-      "deg)";
-  }
-  frame = requestAnimationFrame(sway);
-}
-drink.onclick = () => {
-  const now = performance.now();
-  target = Math.min(1, Math.max(target, level) + 0.25);
-  fadeAt = now + 4500;
-  if (!frame) {
-    previous = now;
-    frame = requestAnimationFrame(sway);
-  }
-};
-sober.onclick = soberUp;
-document.addEventListener("pointermove", (e) => {
-  mouse =
-    e.pointerType === "mouse" ? { x: e.clientX, y: e.clientY } : undefined;
-});
-document.documentElement.addEventListener("pointerleave", () => {
-  mouse = undefined;
-});
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") soberUp();
-});
-window.addEventListener("pagehide", soberUp);
 modal.addEventListener("focusin", soberUp);
 input("add").onclick = () => edit();
-const chatLines = [
-  ["КАПИТАН", "Кто-нибудь видел мой ключ от внешнего люка?", "#8ad6d2"],
-  ["МЕХАНИК", "Реактор работает. Не уточняйте, на чём.", "#e9b86d"],
-  ["МЕДИК", "У пациента три укуса и четыре мнения о лечении.", "#9dd49b"],
-  ["КЛОУН", "HONK HONK. Я назначен ответственным за безопасность.", "#e6a1e8"],
-  ["СОНАР", "Обнаружен крупный объект. Он тоже смотрит на нас.", "#79b9f4"],
-];
-function addRadioLine(line: string[]) {
-  const feed = el<HTMLDivElement>("#baro-feed");
-  const item = document.createElement("div");
-  item.className = "radio-line";
-  const who = document.createElement("b");
-  who.textContent = line[0];
-  who.style.color = line[2];
-  const msg = document.createElement("span");
-  msg.textContent = line[1];
-  item.append(who, msg);
-  feed.prepend(item);
-  while (feed.children.length > 4) feed.lastElementChild?.remove();
-}
-chatLines.slice(0, 3).forEach(addRadioLine);
-input("sonar-btn").onclick = () => {
-  document.body.classList.remove("sonar-ping");
-  void document.body.offsetWidth;
-  document.body.classList.add("sonar-ping");
-  const line = chatLines[Math.floor(Math.random() * chatLines.length)];
-  el("#sonar-readout").textContent = [
-    "Контакт на 2 часах",
-    "Что-то большое. Очень.",
-    "Пинг… пинг… HONK?",
-    "Обнаружена картошка",
-  ][Math.floor(Math.random() * 4)];
-  addRadioLine(line);
-  window.setTimeout(() => document.body.classList.remove("sonar-ping"), 1500);
-};
-input("shift-btn").onclick = () => {
-  const lines = [
-    ["КАПИТАН", "Новая смена назначена. Старую не нашли."],
-    ["МЕХАНИК", "Я ухожу спать. Если реактор заговорит — не отвечайте."],
-    ["КЛОУН", "Я теперь старший помощник. HONK."],
-    ["МЕДИК", "Все здоровы. По документам."],
-  ];
-  const next = lines[Math.floor(Math.random() * lines.length)];
-  addRadioLine([next[0], next[1], "#b5d8d8"]);
-};
-input("panic-btn").onclick = () => {
-  document.body.classList.add("panic-flash");
-  addRadioLine([
-    "СИСТЕМА",
-    "ТРЕВОГА! Кто-то нажал кнопку. Кто именно — уже неважно.",
-    "#ff796f",
-  ]);
-  input("panic-btn").textContent = "🚨 ТРЕВОГА УЖЕ ИДЁТ";
-  window.setTimeout(() => {
-    document.body.classList.remove("panic-flash");
-    input("panic-btn").textContent = "⚠ НЕ НАЖИМАТЬ";
-  }, 2300);
-};
-
 api<Section[]>("/api")
   .then((data) => {
     groups = data;

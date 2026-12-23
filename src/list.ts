@@ -1,6 +1,6 @@
-import { Item } from "./types";
+import type { Item, ListPage } from "../shared/contracts";
 import { parse } from "./query";
-export function list(rows: Item[], query: URLSearchParams) {
+export function list(rows: Item[], query: URLSearchParams): ListPage<Item> {
   const { active, sort, order, page, limit, search } = parse(query);
   const filtered = rows.filter(
     (x) =>

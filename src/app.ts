@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { match, Route } from "./router";
-import { Handler, Request } from "./types";
+import type { Handler } from "./types";
 import { reply } from "./reply";
 import { run } from "./queue";
 import { Failure, fail } from "./error";

@@ -5,7 +5,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.web.json",
     "start": "npm run build && node dist/src/server.js",
     "test": "npm run build && node --test dist/tests/*.test.js"
   },

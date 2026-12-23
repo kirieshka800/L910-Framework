@@ -1,19 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-export interface Item {
-  id: number;
-  name: string;
-  value: number;
-  active: boolean;
-  date: string;
-  tags: string[];
-  image?: string;
-  issued?: number;
-}
-export interface Resource {
-  path: string;
-  title: string;
-  metric: string;
-}
+export type { Item, Resource } from "../shared/contracts";
 export type Request = IncomingMessage & {
   body: unknown;
   params: Record<string, string>;
