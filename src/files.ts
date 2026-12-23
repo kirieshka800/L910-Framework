@@ -1,11 +1,26 @@
 import { readFile, writeFile, rename } from "node:fs/promises";
-import { Item } from "./types";
+import type { Item } from "./types";
 import { validate } from "./validate";
+
 export async function read(file: string): Promise<Item[]> {
-  const rows: Item[] = JSON.parse(await readFile(file, "utf8"));
-  return rows.map((row) => validate(row, row.id));
+  const text = await readFile(file, "utf8");
+  try {
+    const rows: unknown = JSON.parse(text);
+    if (!Array.isArray(rows)) throw new Error();
+    const seen = new Set<number>();
+    return rows.map((row: unknown) => {
+      if (row === null || typeof row !== "object" || !("id" in row) || typeof row.id !== "number" ||
+          !Number.isSafeInteger(row.id) || row.id < 1 || seen.has(row.id)) throw new Error();
+      seen.add(row.id);
+      return validate(row, row.id);
+    });
+  } catch {
+    // Storage corruption is a server error, not a 422 from the client's input validator.
+    throw new Error("Invalid collection: " + file);
+  }
 }
+
 export async function save(file: string, rows: Item[]) {
-  await writeFile(file + ".tmp", JSON.stringify(rows, null, 2) + "\n");
+  await writeFile(file + ".tmp", JSON.stringify(rows, null, 2) + "\n", { mode: 0o600 });
   await rename(file + ".tmp", file);
 }

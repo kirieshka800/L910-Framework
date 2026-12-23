@@ -38,6 +38,7 @@ export class Records {
   add(input: unknown) {
     return this.store.update((rows) => {
       const id = rows.reduce((max, row) => Math.max(max, row.id), 0) + 1;
+      if (!Number.isSafeInteger(id)) throw new Failure(409, "Нет свободного идентификатора");
       const row = this.checkQuantity(validate(input, id));
       rows.push(row);
       return row;

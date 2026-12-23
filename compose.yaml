@@ -1,0 +1,34 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "3000"
+      DATA_DIR: /var/lib/l910
+      PUBLIC_ORIGIN: "${PUBLIC_ORIGIN:?Set PUBLIC_ORIGIN in .env}"
+      ADMIN_USER: "${ADMIN_USER:?Set ADMIN_USER in .env}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?Set a unique ADMIN_PASSWORD in .env}"
+    volumes:
+      - records:/var/lib/l910
+    # Deliberately no host port: public clients must go through HTTPS.
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      PUBLIC_ORIGIN: "${PUBLIC_ORIGIN:?Set PUBLIC_ORIGIN in .env}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - proxy_config:/config
+volumes:
+  records:
+  certificates:
+  proxy_config:

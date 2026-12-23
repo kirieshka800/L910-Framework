@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { extname } from "node:path";
+import { extname, resolve } from "node:path";
+import { appRoot } from "./config";
 import type { App } from "./app";
 
 const mime: Record<string, string> = {
@@ -26,8 +27,9 @@ const images = [
 /** Only listed files are public. The request URL is never used as a filesystem path. */
 export function mountAssets(app: App) {
   function asset(url: string, file: string) {
+    const filename = resolve(appRoot, file);
     app.get(url, async (_, res) => {
-      const bytes = await readFile(file);
+      const bytes = await readFile(filename);
       res.setHeader("Content-Type", mime[extname(file)]);
       res.end(bytes);
     });
